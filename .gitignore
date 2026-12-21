@@ -44,6 +44,8 @@ LOCAL_K8S_SETUP.md
 MONOREPO_COPY_FIX.md
 
 # Runtime artifacts
+/presentations/
+/.coverage
 *.log
 quay_login.py
 quay_setup.py
@@ -58,3 +60,6 @@ quay_setup.py
 .DS_Store
 Thumbs.db
 nohup.out
+
+# Renderer dependencies
+renderer/node_modules/
