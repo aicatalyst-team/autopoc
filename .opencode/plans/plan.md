@@ -153,3 +153,9 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 | URL-encode branch names in GitHub protection API paths | ✅ Done |
 | Require status checks and invalidate stale approvals | ✅ Done |
 | Add regression coverage for the hardened policy | ✅ Done |
+
+## Demo video generation review ✅
+
+| Task | Status |
+|------|--------|
+| Review the recorder introduced in PR #40 and verify the non-end-to-end suite | ✅ Done |

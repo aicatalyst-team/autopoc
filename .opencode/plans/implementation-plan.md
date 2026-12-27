@@ -263,3 +263,13 @@ Add `__main__.py` or CLI entry points to:
 - URL-encode GitHub default branch names before using them in REST API paths.
 - Require configured status checks and invalidate stale approvals after new commits.
 - Add regression assertions covering the hardened branch-protection policy.
+
+## Demo video generation review ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Review the recorder from job launch through artifact delivery | ✅ Complete | Reviewed PR #40 in the current pipeline. All 271 non-end-to-end tests passed. Live recording remains unverified. |
+
+### Review the recording job, browser template, and upload workflow ✅
+
+Reported findings cover terminal access and completion detection, console permissions, video retention, job naming, and time spent waiting for banners.
