@@ -2129,7 +2129,31 @@ merge, Drive publication or shared production activation is authorized here.
 | Align reviewer timestamps with audible speech | ✅ Verified with generated and recorded audio |
 | Verify and deliver the revised Orca demo on the existing deployment | ✅ Improved cut selected, advisory edits remain |
 | Introduce the project and animate its deployment before the live demo | ✅ Implemented and previewed with Orca |
-| Deploy updated worker and renderer images and validate publication on OpenShift | Pending rollout |
+| Deploy the updated worker and renderer and verify local video delivery from OpenShift | ✅ Complete |
+| Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
+
+### ✅ OpenShift image rollout and local video delivery
+
+Built both images from `45a5651`. The worker was pushed to Quay at digest
+`sha256:a81729036971fd82b388c5f49333087e5a5007fbef542a1bce11776f981efc89`.
+The renderer was pushed to the OpenShift test registry at digest
+`sha256:26acf191788165604bb6c968737a30f36194e6556db60309e66b9b410fdc6ddd`
+after Quay denied writes to the renderer repository. The `autopoc-daily`
+CronJob in `autopoc-test` now references both tested digests.
+
+The renderer job completed and generated an executive MP4 and PDF from the
+sealed OpenShell example. The worker recorded a separate live readiness
+check showing one ready OpenShell gateway replica and generated a 209.44-second
+narrated H.264/AAC MP4. Copied it to `~/Videos/AutoPoc/openshell-gateway-45a5651.mp4`,
+matched its SHA-256 to the worker output, and decoded both streams in full.
+The local recording was inspected at the point where the terminal shows the
+ready replica count.
+
+Automated review remained incomplete. The configured in-cluster model service
+was unavailable, and the cluster and local EnMaaS keys returned HTTP 401.
+Drive OAuth returned `invalid_grant`, and the cluster GitHub publication
+tokens returned HTTP 401. This validation used local delivery at the
+operator's request.
 
 ### ✅ Demo publication and export retries
 

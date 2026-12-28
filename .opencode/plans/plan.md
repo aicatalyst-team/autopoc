@@ -1165,6 +1165,8 @@ tracking update on the same branch. No merge or production activation.
 | Open demos with the upstream project description and main features, then explain PoC scope | ✅ Complete |
 | Verify the README-based introduction in the narrated Orca demo | ✅ Complete |
 | Preserve report links, canonical reports and verified cuts on demo retries | ✅ Complete |
+| Roll out both tested images and verify local video delivery from OpenShift | ✅ Complete |
+| Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
 | Run and record an agent-authored CLI or UI use case on a passing deployment | ✅ Implemented |
 | Link the verified video in the PoC report before teardown | ✅ Implemented |
 | Add the optional clip to the executive video | ✅ Implemented |
