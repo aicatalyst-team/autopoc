@@ -2096,6 +2096,7 @@ merge, Drive publication or shared production activation is authorized here.
 | Verify automatic rejection and promotion on the full narrated Orca cut | ✅ Complete |
 | Open demos with the upstream project description and main features, then explain PoC scope | ✅ Complete |
 | Verify the README-based introduction in the narrated Orca demo | ✅ Complete |
+| Preserve report links, canonical reports and verified cuts on demo retries | ✅ Complete |
 | Record a live CLI or UI feature after all OpenShift PoC tests pass | ✅ Implemented |
 | Publish the reviewed clip and link it in the report before teardown | ✅ Implemented |
 | Append a reviewed clip to the executive slide video | ✅ Implemented |
@@ -2129,6 +2130,15 @@ merge, Drive publication or shared production activation is authorized here.
 | Verify and deliver the revised Orca demo on the existing deployment | ✅ Improved cut selected, advisory edits remain |
 | Introduce the project and animate its deployment before the live demo | ✅ Implemented and previewed with Orca |
 | Deploy updated worker and renderer images and validate publication on OpenShift | Pending rollout |
+
+### ✅ Demo publication and export retries
+
+If publication stops after a Drive upload, the retry adds the existing video
+link to the artifact copy. The staged report keeps its recorded checksum.
+If review is unavailable when the same draft is exported again, AutoPoC keeps
+the earlier improved cut after verifying its checksum and matching inputs.
+Regression tests cover both new and existing export receipts. The non-E2E
+suite passed 735 tests with four skips and 86.03% coverage. Ruff and Pyright passed.
 
 ### ✅ Orca opening verification
 

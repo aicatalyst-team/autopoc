@@ -307,6 +307,52 @@ def test_local_export_reviews_each_new_cut_before_delivery(tmp_path, monkeypatch
     assert not list((tmp_path / "demo-reviews").rglob("draft" + suffix))
 
 
+@pytest.mark.parametrize("legacy_receipt", [False, True])
+def test_export_retry_preserves_verified_improvement_during_outage(
+    tmp_path, monkeypatch, legacy_receipt
+):
+    report = tmp_path / "poc-report.md"
+    report.write_text("One worker was tested.")
+    source = tmp_path / "source.mp4"
+    source.write_bytes(b"original")
+    destination = tmp_path / "final.mp4"
+
+    def refine(report, draft, output, *, expected_video):
+        draft.write_bytes(b"improved")
+        review = output / "review.json"
+        review.write_text(json.dumps({"sha256": {"video": sha(draft), "report": sha(report)}}))
+        feedback = output / "feedback.json"
+        feedback.write_text(
+            json.dumps({"source": expected_video, "report": sha(report), "selected": sha(draft)})
+        )
+        return {
+            "status": "complete",
+            "refinement": "improved",
+            "path": str(review),
+            "feedback": str(feedback),
+        }
+
+    monkeypatch.setattr(demo_refine, "refine", refine)
+    first = demo_refine.export_demo(source, destination, report)
+    if legacy_receipt:
+        receipt = tmp_path / "demo-reviews" / destination.name / "export.json"
+        receipt.write_text(
+            json.dumps({key: first[key] for key in ("video", "sha256", "demo_review")})
+        )
+
+    def unavailable(*args, **kwargs):
+        # A new refinement attempt can overwrite the earlier selection journal.
+        Path(first["demo_review"]["feedback"]).write_text("{}")
+        raise OSError("Reviewer unavailable")
+
+    monkeypatch.setattr(demo_refine, "refine", unavailable)
+    for _ in range(2):
+        retried = demo_refine.export_demo(source, destination, report)
+        assert destination.read_bytes() == b"improved"
+        assert retried["sha256"] == first["sha256"]
+        assert retried["demo_review"] == first["demo_review"]
+
+
 def test_narrated_draft_with_report_is_reviewed_without_upload(tmp_path, monkeypatch):
     from tests.test_feature_demo import narration_setup, ready_report
 

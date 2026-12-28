@@ -255,7 +255,8 @@ def test_report_publication_automatically_reviews_current_project(
     state_path.write_text(json.dumps(state))
 
     def review(path, media, output, **kwargs):
-        assert path == report and media == video and kwargs["expected_video"] == digest
+        assert path.read_bytes() == report.read_bytes()
+        assert media == video and kwargs["expected_video"] == digest
         return {"status": "complete", "verdict": "needs edits", "path": str(output / "review.json")}
 
     monkeypatch.setattr("autopoc.demo_review.review_demo", review)
@@ -280,9 +281,12 @@ def test_report_publication_automatically_reviews_current_project(
     assert json.loads(state_path.read_text())["demo_review"] == published["demo_review"]
 
 
-def test_report_publication_finalizes_pending_demo_without_manual_link(
-    repository, tmp_path, monkeypatch, capsys
+@pytest.mark.parametrize("already_uploaded", [False, True])
+def test_report_publication_links_demo_without_modifying_canonical_report(
+    repository, tmp_path, monkeypatch, capsys, already_uploaded
 ):
+    import yaml
+
     from autopoc import feature_demo
     from autopoc.cli_tools import build_parser
     from tests.test_feature_demo import passing_state
@@ -299,6 +303,14 @@ def test_report_publication_finalizes_pending_demo_without_manual_link(
         "title": "Example",
         "path": str(video),
         "sha256": digest,
+    }
+    report = tmp_path / "poc-report.md"
+    report.write_text("Example report\n")
+    original = report.read_bytes()
+    state["poc_report"] = {
+        "run_id": "run-1",
+        "canonical_report_path": str(report),
+        "canonical_report_sha256": hashlib.sha256(original).hexdigest(),
     }
     steps = []
 
@@ -323,10 +335,15 @@ def test_report_publication_finalizes_pending_demo_without_manual_link(
 
     monkeypatch.setattr("autopoc.demo_refine.refine", refine)
     monkeypatch.setattr(feature_demo, "_upload", upload)
-    feature_demo.publish(state_path, state, digest)
+    feature_demo.publish(state_path, state, digest, draft=True)
     assert not steps
-    report = tmp_path / "poc-report.md"
-    report.write_text("Example report")
+    if already_uploaded:
+        # Simulate stopping after Drive persists the final cut, before the report is linked.
+        feature_demo.finalize_demo(state_path, state, report)
+        demo = state["feature_demo"]
+        demo["status"] = "captured"
+        demo.pop("url")
+        feature_demo._write(state_path, state)
     args = build_parser().parse_args(
         [
             "artifact-publish",
@@ -344,5 +361,13 @@ def test_report_publication_finalizes_pending_demo_without_manual_link(
     )
     args.func(args)
     assert steps == ["refined", "uploaded"]
-    assert "https://drive.google.com/file/d/test/view" in report.read_text()
-    assert json.loads(capsys.readouterr().out)["demo_review"]["refinement"] == "improved"
+    published = json.loads(capsys.readouterr().out)
+    published_report = git(
+        repository[1], "show", f"autopoc-artifacts:{published['path']}/poc-report.md"
+    )
+    assert "https://drive.google.com/file/d/test/view" in published_report
+    assert report.read_bytes() == original
+    assert published["demo_review"]["refinement"] == "improved"
+    saved = yaml.safe_load(state_path.read_text())
+    assert feature_demo.publish(state_path, saved, digest)["status"] == "published"
+    assert steps == ["refined", "uploaded"]

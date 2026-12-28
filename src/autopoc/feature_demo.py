@@ -741,8 +741,6 @@ def finalize_report_video(state_path: Path, run_id: str, report: Path) -> dict |
             demo = _current_demo(state)
             if demo.get("run_id") != run_id or not demo.get("defer_publication"):
                 return None
-            if (demo.get("final_cut") or {}).get("status") == "published":
-                return None
             receipt = finish_pending_demo(state_path, state, report)
             link_report(report, state)
             return receipt

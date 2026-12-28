@@ -209,6 +209,38 @@ def select_cut(report: Path, video: Path, output: Path, original: str) -> tuple[
     return result, digest
 
 
+def _previous_improvement(
+    receipt_path: Path, original: str, report_digest: str | None, *, in_place: bool
+) -> dict | None:
+    """Find a verified improvement for these inputs, including older export receipts."""
+    try:
+        receipt = json.loads(receipt_path.read_text())
+        review = receipt["demo_review"]
+        if review["status"] != "complete" or review.get("refinement") != "improved":
+            return None
+        selected = receipt["sha256"]
+        if "source_sha256" in receipt:
+            source_digest = receipt["source_sha256"]
+            previous_report = receipt["report_sha256"]
+        else:
+            feedback_path = Path(review["feedback"]).resolve()
+            if not feedback_path.is_relative_to(receipt_path.parent.resolve()):
+                return None
+            feedback = json.loads(feedback_path.read_text())
+            if feedback["selected"] != selected:
+                return None
+            source_digest, previous_report = feedback["source"], feedback["report"]
+        if (
+            report_digest
+            and report_digest == previous_report
+            and (original == source_digest or (in_place and original == selected))
+        ):
+            return receipt | {"source_sha256": source_digest, "report_sha256": previous_report}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass  # Missing or unreadable history cannot verify an existing deliverable.
+    return None
+
+
 def export_demo(source: Path, destination: Path, report: Path) -> dict:
     """Finish a local recut through the same feedback loop as the worker."""
     if source.suffix.lower() not in {".mp4", ".webm"} or source.suffix != destination.suffix:
@@ -216,8 +248,12 @@ def export_demo(source: Path, destination: Path, report: Path) -> dict:
     if destination.resolve() == report.resolve() or destination.is_symlink():
         raise ValueError("Invalid demo destination")
     root = destination.parent / "demo-reviews" / destination.name
-    with _locked(root / "export.json"):
+    receipt_path = root / "export.json"
+    with _locked(receipt_path):
         original = sha(source)
+        report_digest = sha(report) if report.is_file() else None
+        in_place = source.resolve() == destination.resolve()
+        previous = _previous_improvement(receipt_path, original, report_digest, in_place=in_place)
         # Keep a stable path for the journal, but never follow links or truncate the input.
         draft = root / ("draft" + source.suffix)
         if draft.resolve() in {source.resolve(), report.resolve()}:
@@ -229,12 +265,29 @@ def export_demo(source: Path, destination: Path, report: Path) -> dict:
             if sha(draft) != original:
                 raise ValueError("Draft changed during export")
             result, digest = select_cut(report, draft, root, original)
-            draft.chmod(0o600)
-            if source.resolve() == destination.resolve() and sha(source) != original:
+            if (sha(report) if report.is_file() else None) != report_digest:
+                raise ValueError("Report changed during export")
+            if in_place and sha(source) != original:
                 raise ValueError("Video changed during export")
+            if (
+                previous
+                and (result["status"] == "incomplete" or result.get("retryable"))
+                and destination.is_file()
+                and not destination.is_symlink()
+                and sha(destination) == previous["sha256"]
+            ):
+                _write(receipt_path, previous)
+                return previous
+            draft.chmod(0o600)
             os.replace(draft, destination)
-            receipt = {"video": str(destination), "sha256": digest, "demo_review": result}
-            _write(root / "export.json", receipt)
+            receipt = {
+                "video": str(destination),
+                "sha256": digest,
+                "source_sha256": original,
+                "report_sha256": report_digest,
+                "demo_review": result,
+            }
+            _write(receipt_path, receipt)
             return receipt
         finally:
             draft.unlink(missing_ok=True)

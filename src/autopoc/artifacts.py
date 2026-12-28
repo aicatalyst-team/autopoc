@@ -11,10 +11,12 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from collections.abc import Mapping, Sequence
+from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -197,23 +199,35 @@ def _command(args: argparse.Namespace) -> None:
             if not separator or name in files:
                 raise ArtifactError("Use unique NAME=PATH artifact files")
             files[name] = Path(source)
+        report = files.get("poc-report.md") if args.state and args.kind == "report" else None
         review = None
-        if args.state and args.kind == "report" and "poc-report.md" in files:
-            from autopoc.feature_demo import finalize_report_video
+        with ExitStack() as stack:
+            if report and report.is_file() and not report.is_symlink():
+                from autopoc.feature_demo import finalize_report_video
 
-            review = finalize_report_video(args.state, args.run_id, files["poc-report.md"])
-        result = publish_artifacts(args.repo, args.run_id, args.kind, files, head_names=args.head)
+                # Keep the staged report and its recorded digest intact for later retries.
+                directory = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+                linked_report = directory / report.name
+                try:
+                    shutil.copyfile(report, linked_report)
+                except OSError:
+                    raise ArtifactError("Cannot copy staged report") from None
+                review = finalize_report_video(args.state, args.run_id, linked_report)
+                files["poc-report.md"] = linked_report
+            result = publish_artifacts(
+                args.repo, args.run_id, args.kind, files, head_names=args.head
+            )
+            if report:
+                from autopoc.demo_review import review_published_demo
+
+                result["demo_review"] = review or review_published_demo(
+                    args.state,
+                    rendered_report=files["poc-report.md"],
+                    run_id=args.run_id,
+                )
     except ArtifactError as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1) from None
-    if args.state and args.kind == "report" and "poc-report.md" in files:
-        from autopoc.demo_review import review_published_demo
-
-        result["demo_review"] = review or review_published_demo(
-            args.state,
-            rendered_report=files["poc-report.md"],
-            run_id=args.run_id,
-        )
     print(json.dumps(result, sort_keys=True))
 
 
