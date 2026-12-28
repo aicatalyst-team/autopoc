@@ -7,7 +7,7 @@
 | Phase 1: Core Infrastructure | Done | All 4 tasks complete |
 | Phase 2: Agent Integration | Done | All 3 agents integrated |
 | Phase 3: Testing & Validation | Done | 21 tests, all pass |
-| Phase 11: Live feature demo | README opening verified in Orca ✅ | OpenShell recording verified on OpenShift. Delivered the narrated Slidev and TopoLoop deployment walkthrough and its editable sources. Verified reviewer-driven editing and single-cut selection in the worker and recorder workflows with local media. EnMaaS access verified from OpenShift. Orca passed all five live checks and completed in-cluster review with two edit attempts. Guided recordings now show setup, check coverage and material limitations. Delivered the revised 5:31 Orca demo after independent comparison confirmed 11 resolved findings and no regressions. Five advisory edits remain. Reviewer version 4 samples short demos every four seconds and excludes detected silence at speech boundaries. The editor flags uncertain visibility for verification. Browser-side typing keeps CLI recordings on pace. The generic Slidev and TopoLoop opening was verified locally with Orca. Updated worker rollout, separate renderer rollout and Drive validation pending |
+| Phase 11: Live feature demo | README opening verified in Orca ✅ | OpenShell recording verified on OpenShift. Delivered the narrated Slidev and TopoLoop deployment walkthrough and its editable sources. Verified reviewer-driven editing and single-cut selection in the worker and recorder workflows with local media. EnMaaS access verified from OpenShift. Orca passed all five live checks and completed in-cluster review with two edit attempts. Guided recordings now show setup, check coverage and material limitations. Delivered the revised 5:31 Orca demo after independent comparison confirmed 11 resolved findings and no regressions. Five advisory edits remain. Reviewer version 4 samples short demos every four seconds and excludes detected silence at speech boundaries. The editor flags uncertain visibility for verification. Browser-side typing keeps CLI recordings on pace. The generic Slidev and TopoLoop opening was verified locally with Orca. Worker and renderer rolled out to the test CronJob. PR #70 is open. Automated review and publication still require updated cluster credentials. |
 
 ## Architecture
 
@@ -287,7 +287,7 @@ recommendations are not execution instructions.
 | Phase 6: Executive presentation and video scope | Core implementation merged ✅; rollout/acceptance open | Fork master merge verified 3 November; restricted OCP render and personal Drive reference passed; unattended publication, failure acceptance, model review and worker rollout remain |
 | Phase 7: Upstream security remediation | ✅ Done | User merged fork PR #2; upstream PR #66 updated to 231fc31 and all six CI jobs, including security, passed |
 | Phase 8: Default Red Hat presentation branding | Implementation/local acceptance ✅; OCP rollout pending | 379 Python/eight Node tests and full constrained offline UBI render passed; draft fork PR #3 ready for review; new registry publication and OCP validation remain |
-| Phase 11: Live feature demo video | ✅ Implemented | Verified live OpenShell footage and saved the extended walkthrough, its 3D deployment diagrams and the edit scripts. Integrated the shared reviewer in worker, renderer and standalone recording paths. Orca passed five checks under restricted-v2 and completed the worker review loop. Guided demo capture and review fixes implemented. Updated image rollout pending. |
+| Phase 11: Live feature demo video | ✅ Implemented | Verified live OpenShell footage and saved the extended walkthrough, its 3D deployment diagrams and the edit scripts. Integrated the shared reviewer in worker, renderer and standalone recording paths. Orca passed five checks under restricted-v2 and completed the worker review loop. Guided demo capture and review fixes implemented. Test rollout complete. PR #70 is open for review. |
 
 ## Phase 1: Ticket Definition ✅
 
@@ -2084,7 +2084,7 @@ warnings. Restored the generated coverage database before committing. Publish
 this tracking update on the same feature branch; no default-branch push,
 merge, Drive publication or shared production activation is authorized here.
 
-## Phase 11: Live feature demo video ✅
+## Phase 11: Live feature demo video ✅ — PR #70 open for review
 
 | Task | Status |
 |---|---|
@@ -2132,7 +2132,16 @@ merge, Drive publication or shared production activation is authorized here.
 | Deploy the updated worker and renderer and verify local video delivery from OpenShift | ✅ Complete |
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
+| Open the video feature PR for RHAISTRAT-3800 against upstream master | ✅ [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) open for review |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
+
+### ✅ Open the video feature pull request
+
+Opened [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) from
+`aviavraham:codex/feature-demo-video` to `aicatalyst-team:master` for
+[RHAISTRAT-3800](https://redhat.atlassian.net/browse/RHAISTRAT-3800).
+The PR records test results, the limits of the OpenShell check, outstanding
+publication credentials and overlap with PRs #66 through #69.
 
 ### ✅ OpenShell recut and follow-up EnMaaS review
 

@@ -1168,6 +1168,7 @@ tracking update on the same branch. No merge or production activation.
 | Roll out both tested images and verify local video delivery from OpenShift | ✅ Complete |
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
+| Open the video feature PR for RHAISTRAT-3800 against upstream master | ✅ [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) open for review |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
 | Run and record an agent-authored CLI or UI use case on a passing deployment | ✅ Implemented |
 | Link the verified video in the PoC report before teardown | ✅ Implemented |
