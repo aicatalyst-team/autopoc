@@ -574,5 +574,5 @@ The generated script requires these packages/binaries:
 | `ffmpeg` | Install from static build (used for hstack compositing only) |
 | `ttyd` | Download binary from GitHub releases |
 
-All dependencies are pre-installed in the `autopoc-recorder` container image.
+All dependencies are pre-installed in the `quay.io/aicatalyst/recorder` container image.
 No Xvfb or X11 libraries are needed — Playwright records in headless mode.

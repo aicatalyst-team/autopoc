@@ -20,10 +20,10 @@ VERSION         = $(shell $(PYTHON) -c "from autopoc import __version__; print(_
 
 # Container image settings
 IMAGE_REGISTRY ?= quay.io
-IMAGE_ORG      ?= autopoc
+# IMAGE_ORG overrides the default organization for both images.
 IMAGE_TAG      ?= latest
-IMAGE_OPENCODE = $(IMAGE_REGISTRY)/$(IMAGE_ORG)/autopoc-opencode:$(IMAGE_TAG)
-IMAGE_RECORDER = $(IMAGE_REGISTRY)/$(IMAGE_ORG)/autopoc-recorder:$(IMAGE_TAG)
+IMAGE_OPENCODE = $(IMAGE_REGISTRY)/$(or $(IMAGE_ORG),autopoc)/autopoc-opencode:$(IMAGE_TAG)
+IMAGE_RECORDER = $(IMAGE_REGISTRY)/$(or $(IMAGE_ORG),aicatalyst)/recorder:$(IMAGE_TAG)
 
 .DEFAULT_GOAL := help
 
@@ -45,12 +45,12 @@ OGX_VERSION ?=
 
 .PHONY: ogx-image
 ogx-image: ## Build OGX (LlamaStack) UBI9 container image
-	CONTAINER_CMD=$(CONTAINER_CMD) IMAGE_REGISTRY=$(IMAGE_REGISTRY) IMAGE_ORG=$(IMAGE_ORG) \
+	CONTAINER_CMD=$(CONTAINER_CMD) IMAGE_REGISTRY=$(IMAGE_REGISTRY) IMAGE_ORG=$(or $(IMAGE_ORG),autopoc) \
 		OGX_VERSION=$(OGX_VERSION) ./deploy/build-ogx.sh
 
 .PHONY: ogx-image-push
 ogx-image-push: ## Build and push OGX UBI9 container image
-	CONTAINER_CMD=$(CONTAINER_CMD) IMAGE_REGISTRY=$(IMAGE_REGISTRY) IMAGE_ORG=$(IMAGE_ORG) \
+	CONTAINER_CMD=$(CONTAINER_CMD) IMAGE_REGISTRY=$(IMAGE_REGISTRY) IMAGE_ORG=$(or $(IMAGE_ORG),autopoc) \
 		OGX_VERSION=$(OGX_VERSION) ./deploy/build-ogx.sh --push
 
 # ---------- dev ----------

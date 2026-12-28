@@ -172,3 +172,9 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 |------|--------|
 | Build image and verify Chromium capture and VP9 composition | ✅ Done |
 | Record an OpenShift workload and verify delivery to the requested Drive folder | Pending |
+
+## Recorder repository migration ✅
+
+| Task | Status |
+|------|--------|
+| Configure aicatalyst/recorder and verify the PR image push on Quay | ✅ Done |

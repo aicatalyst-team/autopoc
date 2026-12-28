@@ -5,8 +5,8 @@
 # compositing. No X11/Xvfb needed — Playwright records each browser
 # context as WebM, then ffmpeg composites them side-by-side.
 #
-# Build:  podman build -f Dockerfile.record-demo -t autopoc-recorder:latest .
-# Run:    podman run --rm --env-file .env autopoc-recorder:latest \
+# Build:  podman build -f Dockerfile.record-demo -t quay.io/aicatalyst/recorder:latest .
+# Run:    podman run --rm --env-file .env quay.io/aicatalyst/recorder:latest \
 #           run --dangerously-skip-permissions "Record demo video for my-project"
 #
 # Additional env vars (beyond base autopoc):

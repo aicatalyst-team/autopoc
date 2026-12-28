@@ -294,3 +294,13 @@ Bound ttyd to loopback, switched completion detection to shell exit status, and 
 ### Build and smoke-test the recorder image ✅
 
 Installed libatomic for Playwright and selected the runtime browser cache before Chromium installation.
+
+## Recorder repository migration ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Update recorder references and verify publishing | ✅ Complete | Checked the build and launcher defaults and verified the published test tag on Quay. |
+
+### Publish to aicatalyst/recorder ✅
+
+Pushed the rebuilt recorder as `pr69-b724266` and verified its digest after pulling the tag.

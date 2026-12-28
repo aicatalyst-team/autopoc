@@ -2,7 +2,7 @@
 #
 # Record a demo video for a completed AutoPoC deployment.
 #
-# Launches a Kubernetes Job that uses the autopoc-recorder image to generate
+# Launches a Kubernetes Job that uses the recorder image to generate
 # a short demo video showing the OpenShift Console topology view alongside
 # a terminal running PoC sanity tests.
 #
@@ -24,7 +24,7 @@ set -euo pipefail
 
 # ── Defaults ─────────────────────────────────────────────────────────
 NAMESPACE="autopoc-test"
-IMAGE="quay.io/aicatalyst/autopoc-recorder:latest"
+IMAGE="quay.io/aicatalyst/recorder:latest"
 DRY_RUN=false
 
 # ── Usage ────────────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ Positional arguments:
 
 Options:
   -n, --namespace NS    Kubernetes namespace (default: autopoc-test)
-  -i, --image IMAGE     Container image (default: quay.io/aicatalyst/autopoc-recorder:latest)
+  -i, --image IMAGE     Container image (default: quay.io/aicatalyst/recorder:latest)
       --dry-run         Print the Job manifest without applying
   -h, --help            Show this help message
 EOF
