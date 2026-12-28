@@ -2131,7 +2131,21 @@ merge, Drive publication or shared production activation is authorized here.
 | Introduce the project and animate its deployment before the live demo | ✅ Implemented and previewed with Orca |
 | Deploy the updated worker and renderer and verify local video delivery from OpenShift | ✅ Complete |
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
+| Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
+
+### ✅ OpenShell recut and follow-up EnMaaS review
+
+Delivered a 75.44-second cut from the existing recording with a clean
+opening, the original terminal evidence, and Heart narration for the
+pass criterion, result and scope. The source MP4 retained its original
+digest. The edited cut and its review are in `~/Videos/AutoPoc`.
+
+The follow-up EnMaaS review verified the displayed ready count and the
+stated limits. It still advises labeling documented capabilities and the
+deployment illustration more explicitly, identifying the StatefulSet as
+pre-existing, and aligning the pass-criterion wording with the slide.
+The footage contains only the ready replica count.
 
 ### ✅ EnMaaS review of the saved OpenShell MP4
 
