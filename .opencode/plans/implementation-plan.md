@@ -289,7 +289,7 @@ Bound ttyd to loopback, switched completion detection to shell exit status, and 
 | Phase | Status | Notes |
 |-------|--------|-------|
 | Build and exercise recorder image | ✅ Complete | Two Chromium contexts produced a composited 1920×1080 VP9 WebM under the runtime user. |
-| OpenShift recording and Drive delivery | Pending | Requires authenticated cluster access. |
+| OpenShift recording and local delivery | ✅ Complete | Omnigent health check passed. Copied the 47-second VP9 recording to the requested home directory and verified the checksum and full decode. Drive upload was skipped at user request. |
 
 ### Build and smoke-test the recorder image ✅
 
@@ -304,3 +304,7 @@ Installed libatomic for Playwright and selected the runtime browser cache before
 ### Publish to aicatalyst/recorder ✅
 
 Pushed the rebuilt recorder as `pr69-b724266` and verified its digest after pulling the tag.
+
+### Record Omnigent on OpenShift and verify local delivery ✅
+
+Ran the project-specific recorder template in the PR image and removed the temporary job, pull secret, and console access grant after capture.
