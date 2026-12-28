@@ -178,3 +178,9 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 | Task | Status |
 |------|--------|
 | Configure aicatalyst/recorder and verify the PR image push on Quay | ✅ Done |
+
+## Omnigent walkthrough ✅
+
+| Task | Status |
+|------|--------|
+| Exercise session export and restore on OpenShift and deliver the narrated, chaptered MP4 locally | ✅ Done |

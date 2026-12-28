@@ -308,3 +308,14 @@ Pushed the rebuilt recorder as `pr69-b724266` and verified its digest after pull
 ### Record Omnigent on OpenShift and verify local delivery ✅
 
 Ran the project-specific recorder template in the PR image and removed the temporary job, pull secret, and console access grant after capture.
+
+## Omnigent walkthrough ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Demonstrate and verify a session handoff | ✅ Complete | Captured live deployment readings and verified a two-message export and restore using the deployed image in a temporary OpenShift pod. |
+| Render the narrated walkthrough | ✅ Complete | Verified the local nine-chapter H.264/AAC MP4 with a full decode. |
+
+### Deliver the narrated Omnigent session portability walkthrough ✅
+
+The video replays the observed commands and results, including the new session identifier and matching message text.
