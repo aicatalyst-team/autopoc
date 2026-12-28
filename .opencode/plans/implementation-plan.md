@@ -2130,7 +2130,17 @@ merge, Drive publication or shared production activation is authorized here.
 | Verify and deliver the revised Orca demo on the existing deployment | ✅ Improved cut selected, advisory edits remain |
 | Introduce the project and animate its deployment before the live demo | ✅ Implemented and previewed with Orca |
 | Deploy the updated worker and renderer and verify local video delivery from OpenShift | ✅ Complete |
+| Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
+
+### ✅ EnMaaS review of the saved OpenShell MP4
+
+The local EnMaaS review used the desktop keyring and the exact 209.44-second
+recording and matching report from the rollout. The MP4 digest still matched
+the OpenShift worker output. The review understood the single readiness
+check and its limits and returned **needs edits**. It flagged the clipped
+opening, duplicate title text, missing proof that the command ran live,
+and gaps in the closing narration.
 
 ### ✅ OpenShift image rollout and local video delivery
 
