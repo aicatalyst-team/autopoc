@@ -42,6 +42,11 @@ rules:
   - apiGroups: ["batch"]
     resources: ["jobs", "cronjobs"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Allow the recorder to bind the built-in read-only console role.
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles"]
+    resourceNames: ["view"]
+    verbs: ["bind"]
   # RBAC (LLM may generate Role/RoleBinding for project ServiceAccounts)
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["roles", "rolebindings"]

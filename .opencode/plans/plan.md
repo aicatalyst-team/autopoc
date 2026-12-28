@@ -159,3 +159,9 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 | Task | Status |
 |------|--------|
 | Review the recorder introduced in PR #40 and verify the non-end-to-end suite | ✅ Done |
+
+## Demo video remediation ✅
+
+| Task | Status |
+|------|--------|
+| Fix the six recorder review findings and verify the updated pipeline locally | ✅ Done |

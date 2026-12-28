@@ -94,9 +94,6 @@ else
 fi
 
 # ── Job name ─────────────────────────────────────────────────────────
-SHORT_ID="$(date +%s | tail -c 5)"
-JOB_NAME="autopoc-record-${PROJECT_NAME}-${SHORT_ID}"
-
 # ── Build container args ─────────────────────────────────────────────
 PROMPT="Record demo video for ${PROJECT_NAME}"
 
@@ -105,7 +102,7 @@ MANIFEST=$(cat <<EOF
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ${JOB_NAME}
+  generateName: autopoc-record-${PROJECT_NAME}-
   namespace: ${NAMESPACE}
   labels:
     app: autopoc
@@ -128,6 +125,7 @@ spec:
       containers:
         - name: recorder
           image: ${IMAGE}
+          command: ["/usr/local/bin/record-demo-job.sh"]
           args:
             - "run"
             - "--dangerously-skip-permissions"
@@ -224,7 +222,6 @@ spec:
                 secretKeyRef:
                   name: autopoc-credentials
                   key: GOOGLE_DOCS_FOLDER_ID
-                  optional: true
 
             # --- Fork target (needed to locate poc-state.yaml) ---
             - name: GITHUB_TOKEN
@@ -264,7 +261,6 @@ spec:
         - name: google-sa
           secret:
             secretName: autopoc-google-sa
-            optional: true
         # Chromium needs more than the default 64MB /dev/shm
         - name: dshm
           emptyDir:
@@ -283,10 +279,10 @@ echo "=== AutoPoC Demo Recorder ==="
 echo "Project:    ${PROJECT_NAME}"
 echo "Namespace:  ${NAMESPACE}"
 echo "Image:      ${IMAGE}"
-echo "Job:        ${JOB_NAME}"
+
 echo
 
-echo "$MANIFEST" | oc apply -f -
+JOB_NAME=$(oc create -f - -o jsonpath='{.metadata.name}' <<<"$MANIFEST")
 
 echo
 echo "Follow logs:"

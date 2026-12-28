@@ -139,6 +139,7 @@ RUN mkdir -p /opt/app-root/src/.cache && \
 RUN chmod 1777 /tmp
 
 # Debug entrypoint
+COPY --chmod=755 scripts/record-demo-job.sh /usr/local/bin/record-demo-job.sh
 COPY scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 

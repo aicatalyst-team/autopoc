@@ -273,3 +273,13 @@ Add `__main__.py` or CLI entry points to:
 ### Review the recording job, browser template, and upload workflow ✅
 
 Reported findings cover terminal access and completion detection, console permissions, video retention, job naming, and time spent waiting for banners.
+
+## Demo video remediation ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Fix the six review findings | ✅ Complete | Verified shell syntax, manifest generation, test exit propagation, and 271 non-end-to-end tests. |
+
+### Correct recorder access, timing, and delivery ✅
+
+Bound ttyd to loopback, switched completion detection to shell exit status, and limited banner checks to a shared timeout. Scoped RBAC binding permission to the view role. Recording jobs use generated names and require a successful Drive upload.
