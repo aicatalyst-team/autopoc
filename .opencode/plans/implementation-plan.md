@@ -283,3 +283,14 @@ Reported findings cover terminal access and completion detection, console permis
 ### Correct recorder access, timing, and delivery ✅
 
 Bound ttyd to loopback, switched completion detection to shell exit status, and limited banner checks to a shared timeout. Scoped RBAC binding permission to the view role. Recording jobs use generated names and require a successful Drive upload.
+
+## Recorder image verification
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Build and exercise recorder image | ✅ Complete | Two Chromium contexts produced a composited 1920×1080 VP9 WebM under the runtime user. |
+| OpenShift recording and Drive delivery | Pending | Requires authenticated cluster access. |
+
+### Build and smoke-test the recorder image ✅
+
+Installed libatomic for Playwright and selected the runtime browser cache before Chromium installation.

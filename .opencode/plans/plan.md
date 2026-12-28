@@ -165,3 +165,10 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 | Task | Status |
 |------|--------|
 | Fix the six recorder review findings and verify the updated pipeline locally | ✅ Done |
+
+## Recorder image verification
+
+| Task | Status |
+|------|--------|
+| Build image and verify Chromium capture and VP9 composition | ✅ Done |
+| Record an OpenShift workload and verify delivery to the requested Drive folder | Pending |
