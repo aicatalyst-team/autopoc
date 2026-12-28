@@ -32,7 +32,9 @@ Output:
 
 import json
 import os
+import shlex
 import subprocess
+import tempfile
 import sys
 import time
 from pathlib import Path
@@ -86,22 +88,18 @@ PANE_HEIGHT = 1080
 
 # Terminal
 TTYD_PORT = 7681
-TTYD_URL = f"http://localhost:{TTYD_PORT}"
+TTYD_URL = f"http://127.0.0.1:{TTYD_PORT}"
 
 # Timing
 TOPOLOGY_PAUSE_SECONDS = 5       # How long to show topology before tests
 FINAL_PAUSE_SECONDS = 5          # How long to show final state
-RECORDING_TIMEOUT_SECONDS = 600  # Max recording duration (10 min)
+RECORDING_TIMEOUT_SECONDS = 300  # Test execution budget
 
 # Test commands to run in the terminal
 # The LLM fills these in based on cluster discovery from Phase 1
 TEST_COMMANDS = [
     {{ test_commands }}
 ]
-
-# Pattern to detect test completion in terminal output
-COMPLETION_PATTERN = {{ completion_pattern }}  # e.g., r'"results"' or r'passed|failed'
-
 
 # ---------------------------------------------------------------------------
 # Infrastructure helpers
@@ -117,6 +115,7 @@ class InfraManager:
         """Start ttyd web terminal server."""
         cmd = [
             "ttyd",
+            "-i", "127.0.0.1",
             "-W",              # Writable (allow input)
             "-p", str(TTYD_PORT),
             "-t", "fontSize=16",
@@ -255,21 +254,13 @@ def dismiss_console_banners(page):
         "[data-test='notification-drawer-close']",
     ]
 
-    dismissed = False
-    for selector in dismiss_selectors:
-        try:
-            element = page.wait_for_selector(selector, timeout=2000)
-            if element and element.is_visible():
-                element.click()
-                print(f"[console] Dismissed banner (selector: {selector})")
-                dismissed = True
-                time.sleep(0.5)
-                break
-        except Exception:
-            continue
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-    if not dismissed:
-        print("[console] No banners to dismiss")
+    visible_buttons = ", ".join(f"{selector}:visible" for selector in dismiss_selectors)
+    try:
+        page.locator(visible_buttons).first.click(timeout=2000)
+    except PlaywrightTimeoutError:
+        print("[console] No dismissible banner")
 
     # Also press Escape as a catch-all for any remaining modals/popovers
     page.keyboard.press("Escape")
@@ -327,37 +318,27 @@ def interact_with_terminal(page):
 
     print("[terminal] Terminal ready, executing test commands")
 
-    for cmd in TEST_COMMANDS:
-        print(f"[terminal] Running: {cmd}")
-        # Type the command character by character (more realistic in video).
-        page.keyboard.type(cmd, delay=30)  # 30ms between keystrokes
+    with tempfile.TemporaryDirectory() as run_dir:
+        script = Path(run_dir) / "tests.sh"
+        status = Path(run_dir) / "status"
+        script.write_text("\n".join(TEST_COMMANDS) + "\n")
+        command = (
+            f"bash -ex -o pipefail {shlex.quote(str(script))}; "
+            f'echo $? > {shlex.quote(str(status))}'
+        )
+        page.keyboard.type(command)
         page.keyboard.press("Enter")
-        time.sleep(0.5)  # Brief pause between commands
 
-    # Wait for tests to complete by watching for the completion pattern
-    # in the terminal output.
-    print(f"[terminal] Waiting for completion pattern: {COMPLETION_PATTERN}")
-    # Poll the terminal's text content for the pattern.
-    max_wait = RECORDING_TIMEOUT_SECONDS
-    start = time.time()
-    while time.time() - start < max_wait:
-        # xterm.js renders text in rows. Get all visible text.
-        try:
-            text = page.evaluate("""
-                () => {
-                    const rows = document.querySelectorAll('.xterm-rows > div');
-                    return Array.from(rows).map(r => r.textContent).join('\\n');
-                }
-            """)
-            import re
-            if re.search(COMPLETION_PATTERN, text):
-                print("[terminal] Tests completed")
-                break
-        except Exception:
-            pass
-        time.sleep(2)
-    else:
-        print(f"[terminal] WARNING: Timed out after {max_wait}s waiting for completion")
+        deadline = time.monotonic() + RECORDING_TIMEOUT_SECONDS
+        while time.monotonic() < deadline:
+            if status.exists():
+                result = status.read_text().strip()
+                if result == "0":
+                    return
+                if result:
+                    raise RuntimeError(f"Demo tests exited with status {result}")
+            time.sleep(0.25)
+        raise TimeoutError("Demo tests exceeded their execution budget")
 
 
 # ---------------------------------------------------------------------------
@@ -529,22 +510,7 @@ TEST_COMMANDS = [
 ]
 ```
 
-### 3. Completion Pattern
-
-Set `COMPLETION_PATTERN` to match the expected output when tests finish:
-
-```python
-# For poc_test.py output (JSON with "results" key):
-COMPLETION_PATTERN = r'"results"'
-
-# For simple echo-based completion:
-COMPLETION_PATTERN = r'All tests complete'
-
-# For pytest-style output:
-COMPLETION_PATTERN = r'passed|failed|error'
-```
-
-### 4. Timing Adjustments
+### 3. Timing Adjustments
 
 Adjust pauses based on test duration:
 
@@ -577,10 +543,7 @@ If ttyd doesn't start or the terminal doesn't respond:
 
 ### Test Timeout
 
-If tests don't complete within `RECORDING_TIMEOUT_SECONDS`:
-- The script prints a warning and continues.
-- The video will show the terminal in its current state.
-- The final pause still applies.
+The recorder raises a timeout error and cleans up ttyd.
 
 ### Per-Context Video Not Created
 
@@ -611,5 +574,5 @@ The generated script requires these packages/binaries:
 | `ffmpeg` | Install from static build (used for hstack compositing only) |
 | `ttyd` | Download binary from GitHub releases |
 
-All dependencies are pre-installed in the `autopoc-recorder` container image.
+All dependencies are pre-installed in the `quay.io/aicatalyst/recorder` container image.
 No Xvfb or X11 libraries are needed — Playwright records in headless mode.

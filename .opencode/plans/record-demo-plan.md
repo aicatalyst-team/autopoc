@@ -32,7 +32,7 @@ sanity tests.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  K8s Pod (autopoc-recorder image)                               │
+│  K8s Pod (recorder image        )                               │
 │                                                                 │
 │  ┌──────────────────┐        ┌──────────────────┐               │
 │  │ Playwright        │        │ Playwright        │               │
@@ -158,7 +158,7 @@ scripts/record-demo.sh <project-name> [options]
 ```
 
 Generates a K8s Job that:
-- Uses the `autopoc-recorder` image.
+- Uses the `quay.io/aicatalyst/recorder` image.
 - Discovers PoC context from the live cluster (pods, services, ports).
 - Mounts `autopoc-credentials` + video-specific credentials.
 - Sets OpenCode prompt: `"Record demo video for <project-name>"`.

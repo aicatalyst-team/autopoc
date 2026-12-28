@@ -5,8 +5,8 @@
 # compositing. No X11/Xvfb needed — Playwright records each browser
 # context as WebM, then ffmpeg composites them side-by-side.
 #
-# Build:  podman build -f Dockerfile.record-demo -t autopoc-recorder:latest .
-# Run:    podman run --rm --env-file .env autopoc-recorder:latest \
+# Build:  podman build -f Dockerfile.record-demo -t quay.io/aicatalyst/recorder:latest .
+# Run:    podman run --rm --env-file .env quay.io/aicatalyst/recorder:latest \
 #           run --dangerously-skip-permissions "Record demo video for my-project"
 #
 # Additional env vars (beyond base autopoc):
@@ -99,7 +99,9 @@ RUN pip install --no-cache-dir -r /tmp/requirements.lock && rm /tmp/requirements
 # Install Playwright and download Chromium browser
 # NOTE: We skip `playwright install-deps` because it uses apt-get (Debian).
 # The Chromium shared library dependencies are installed via dnf above.
-RUN pip install --no-cache-dir playwright && \
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/app-root/src/.cache/ms-playwright
+RUN dnf install -y libatomic && dnf clean all && \
+    pip install --no-cache-dir playwright && \
     playwright install chromium
 
 # Copy project source (tools, config, prompts, templates)
@@ -139,6 +141,7 @@ RUN mkdir -p /opt/app-root/src/.cache && \
 RUN chmod 1777 /tmp
 
 # Debug entrypoint
+COPY --chmod=755 scripts/record-demo-job.sh /usr/local/bin/record-demo-job.sh
 COPY scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
@@ -161,9 +164,6 @@ WORKDIR /opt/autopoc
 ENV PYTHONPATH=/opt/autopoc/src
 ENV AUTOPOC_DATA_DIR=/opt/autopoc/data
 ENV AUTOPOC_WORK_DIR=/workspace
-
-# Playwright needs this to find installed browsers
-ENV PLAYWRIGHT_BROWSERS_PATH=/opt/app-root/src/.cache/ms-playwright
 
 # OpenCode runs in non-interactive mode with all permissions auto-approved
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

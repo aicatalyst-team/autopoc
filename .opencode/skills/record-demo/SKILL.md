@@ -101,7 +101,7 @@ script.
    oc adm policy add-role-to-user view "$OPENSHIFT_CONSOLE_USERNAME" -n poc-<project-name>
    ```
    This uses the pod's ServiceAccount (autopoc-runner) which has permission
-   to create RoleBindings.
+   to create RoleBindings and bind the named view ClusterRole.
 
 7. **Verify console is reachable:**
    ```bash
@@ -132,8 +132,7 @@ project-specific parts based on the cluster discovery from Phase 1:
   services and ports. Use health-check endpoints, test the service-specific
   APIs (e.g., POST /filter for filter services). If a `poc_test.py` was
   found on the GitHub `autopoc-artifacts` branch, base the commands on that.
-- **Wait conditions** — what patterns to look for in terminal output to know
-  tests are done. Use a sentinel like `echo DEMO_DONE` at the end.
+- Use the template’s per-run exit-status file to detect test completion.
 - **Timing** — how long to pause on the topology view, how long tests take.
 
 ### Script Generation Rules
@@ -157,7 +156,7 @@ project-specific parts based on the cluster discovery from Phase 1:
 The generated script follows this sequence:
 
 ```
-1. Start ttyd on port 7681 (writable mode, bash shell)
+1. Bind ttyd to 127.0.0.1 on port 7681 (writable mode, bash shell)
 2. Wait 2s for ttyd to initialize
 3. Launch Chromium via Playwright in headless mode (no display needed)
 4. Create two browser contexts with record_video_dir:
@@ -242,7 +241,13 @@ If the recording script fails:
 
 ---
 
-## Phase 4: Upload ✦ NON-BLOCKING
+## Phase 4: Upload
+
+When `AUTOPOC_JOB_UPLOAD=1`, the job wrapper owns delivery. Finish after
+verifying the video, leaving it at the specified output path. The wrapper
+uploads it once and reports the Drive result through the job logs.
+
+For direct runs with a persistent workspace, follow the steps below.
 
 **Goal:** Upload the recorded video to Google Drive.
 

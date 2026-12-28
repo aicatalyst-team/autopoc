@@ -263,3 +263,59 @@ Add `__main__.py` or CLI entry points to:
 - URL-encode GitHub default branch names before using them in REST API paths.
 - Require configured status checks and invalidate stale approvals after new commits.
 - Add regression assertions covering the hardened branch-protection policy.
+
+## Demo video generation review ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Review the recorder from job launch through artifact delivery | ✅ Complete | Reviewed PR #40 in the current pipeline. All 271 non-end-to-end tests passed. Live recording remains unverified. |
+
+### Review the recording job, browser template, and upload workflow ✅
+
+Reported findings cover terminal access and completion detection, console permissions, video retention, job naming, and time spent waiting for banners.
+
+## Demo video remediation ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Fix the six review findings | ✅ Complete | Verified shell syntax, manifest generation, test exit propagation, and 271 non-end-to-end tests. |
+
+### Correct recorder access, timing, and delivery ✅
+
+Bound ttyd to loopback, switched completion detection to shell exit status, and limited banner checks to a shared timeout. Scoped RBAC binding permission to the view role. Recording jobs use generated names and require a successful Drive upload.
+
+## Recorder image verification
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Build and exercise recorder image | ✅ Complete | Two Chromium contexts produced a composited 1920×1080 VP9 WebM under the runtime user. |
+| OpenShift recording and local delivery | ✅ Complete | Omnigent health check passed. Copied the 47-second VP9 recording to the requested home directory and verified the checksum and full decode. Drive upload was skipped at user request. |
+
+### Build and smoke-test the recorder image ✅
+
+Installed libatomic for Playwright and selected the runtime browser cache before Chromium installation.
+
+## Recorder repository migration ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Update recorder references and verify publishing | ✅ Complete | Checked the build and launcher defaults and verified the published test tag on Quay. |
+
+### Publish to aicatalyst/recorder ✅
+
+Pushed the rebuilt recorder as `pr69-b724266` and verified its digest after pulling the tag.
+
+### Record Omnigent on OpenShift and verify local delivery ✅
+
+Ran the project-specific recorder template in the PR image and removed the temporary job, pull secret, and console access grant after capture.
+
+## Omnigent walkthrough ✅
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Demonstrate and verify a session handoff | ✅ Complete | Captured live deployment readings and verified a two-message export and restore using the deployed image in a temporary OpenShift pod. |
+| Render the narrated walkthrough | ✅ Complete | Verified the local nine-chapter H.264/AAC MP4 with a full decode. |
+
+### Deliver the narrated Omnigent session portability walkthrough ✅
+
+The video replays the observed commands and results, including the new session identifier and matching message text.

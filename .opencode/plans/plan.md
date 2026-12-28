@@ -153,3 +153,34 @@ Implement comprehensive cleanup functionality to address resource accumulation a
 | URL-encode branch names in GitHub protection API paths | ✅ Done |
 | Require status checks and invalidate stale approvals | ✅ Done |
 | Add regression coverage for the hardened policy | ✅ Done |
+
+## Demo video generation review ✅
+
+| Task | Status |
+|------|--------|
+| Review the recorder introduced in PR #40 and verify the non-end-to-end suite | ✅ Done |
+
+## Demo video remediation ✅
+
+| Task | Status |
+|------|--------|
+| Fix the six recorder review findings and verify the updated pipeline locally | ✅ Done |
+
+## Recorder image verification
+
+| Task | Status |
+|------|--------|
+| Build image and verify Chromium capture and VP9 composition | ✅ Done |
+| Record Omnigent on OpenShift and verify delivery to the requested local directory | ✅ Done |
+
+## Recorder repository migration ✅
+
+| Task | Status |
+|------|--------|
+| Configure aicatalyst/recorder and verify the PR image push on Quay | ✅ Done |
+
+## Omnigent walkthrough ✅
+
+| Task | Status |
+|------|--------|
+| Exercise session export and restore on OpenShift and deliver the narrated, chaptered MP4 locally | ✅ Done |
