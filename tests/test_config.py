@@ -12,6 +12,14 @@ from autopoc.config import AutoPoCConfig
 class TestAutoPoCConfig:
     """Tests for configuration loading and validation."""
 
+    def test_enmaas_as_only_provider(self, env_vars_minimal, monkeypatch):
+        monkeypatch.delenv("ANTHROPIC_API_KEY")
+        monkeypatch.setenv("AUTOPOC_ENMAAS_API_KEY", "private-test-value")
+        config = AutoPoCConfig(_env_file=None)
+        assert config.has_cloud_provider
+        assert "private-test-value" not in str(config.masked_summary())
+        assert "private-test-value" not in config.model_dump_json()
+
     def test_load_with_all_vars(self, env_vars: dict[str, str]) -> None:
         """Config loads successfully when all env vars are set."""
         config = AutoPoCConfig(_env_file=None)  # type: ignore[call-arg]

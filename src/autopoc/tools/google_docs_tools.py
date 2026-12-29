@@ -11,19 +11,25 @@ from pathlib import Path
 from typing import Any
 
 from google.auth.exceptions import GoogleAuthError
-from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+
+from autopoc.tools.google_drive_tools import load_google_credentials
+
+SCOPES = [
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/drive.file",
+]
 
 
 class GoogleDocsService:
     """Service for interacting with Google Docs API."""
 
     def __init__(self, credentials_path: str):
-        """Initialize Google Docs service with service account credentials.
+        """Initialize Google Docs service with service account or personal credentials.
 
         Args:
-            credentials_path: Path to service account JSON credentials file
+            credentials_path: Path to a service account key or authorized-user token
         """
         self.credentials_path = credentials_path
         self._service = None
@@ -34,13 +40,7 @@ class GoogleDocsService:
         """Get or create the Google Docs API service."""
         if self._service is None:
             try:
-                credentials = service_account.Credentials.from_service_account_file(
-                    self.credentials_path,
-                    scopes=[
-                        "https://www.googleapis.com/auth/documents",
-                        "https://www.googleapis.com/auth/drive.file",
-                    ],
-                )
+                credentials = load_google_credentials(self.credentials_path, SCOPES)
                 self._service = build("docs", "v1", credentials=credentials)
             except Exception as e:
                 raise GoogleAuthError(f"Failed to initialize Google Docs service: {e}")
@@ -51,13 +51,7 @@ class GoogleDocsService:
         """Get or create the Google Drive API service."""
         if self._drive_service is None:
             try:
-                credentials = service_account.Credentials.from_service_account_file(
-                    self.credentials_path,
-                    scopes=[
-                        "https://www.googleapis.com/auth/documents",
-                        "https://www.googleapis.com/auth/drive.file",
-                    ],
-                )
+                credentials = load_google_credentials(self.credentials_path, SCOPES)
                 self._drive_service = build("drive", "v3", credentials=credentials)
             except Exception as e:
                 raise GoogleAuthError(f"Failed to initialize Google Drive service: {e}")

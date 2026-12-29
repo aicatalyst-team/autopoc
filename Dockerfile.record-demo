@@ -12,7 +12,18 @@
 # Additional env vars (beyond base autopoc):
 #   OPENSHIFT_IDP_NAME, OPENSHIFT_CONSOLE_USERNAME, OPENSHIFT_CONSOLE_PASSWORD
 
+FROM registry.access.redhat.com/ubi9/ubi:latest AS whisper
+RUN dnf install -y cmake gcc-c++ make && dnf clean all
+WORKDIR /build
+ARG WHISPER_COMMIT=4979e04f5dcaccb36057e059bbaed8a2f5288315
+COPY scripts/build-whisper.sh /build-whisper.sh
+RUN bash /build-whisper.sh
+
 FROM registry.access.redhat.com/ubi9/python-312:latest
+COPY --from=whisper /build/build/bin/whisper-cli /usr/local/bin/
+COPY --from=whisper /build/ggml-base.en.bin /opt/autopoc-whisper/
+COPY --from=whisper /build/LICENSE /usr/share/licenses/autopoc-whisper/
+
 
 LABEL io.k8s.description="AutoPoC Recorder — demo video recording for OpenShift PoC deployments" \
       io.openshift.tags="autopoc,opencode,recorder,playwright" \
@@ -139,8 +150,8 @@ RUN mkdir -p /opt/app-root/src/.cache && \
 RUN chmod 1777 /tmp
 
 # Debug entrypoint
-COPY scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY scripts/entrypoint.sh scripts/record-and-review.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/record-and-review.sh
 
 # Ensure project files are accessible (after git init so .git is included)
 RUN chgrp -R 0 /opt/autopoc && chmod -R g=u /opt/autopoc

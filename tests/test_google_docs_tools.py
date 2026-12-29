@@ -27,12 +27,10 @@ class TestGoogleDocsService:
         # Clean up
         Path(creds_path).unlink()
 
-    @patch("autopoc.tools.google_docs_tools.service_account")
+    @patch("autopoc.tools.google_docs_tools.load_google_credentials")
     @patch("autopoc.tools.google_docs_tools.build")
-    def test_service_property(self, mock_build, mock_service_account):
+    def test_service_property(self, mock_build, mock_load):
         """Test service property creates the API service."""
-        mock_creds = MagicMock()
-        mock_service_account.Credentials.from_service_account_file.return_value = mock_creds
         mock_service = MagicMock()
         mock_build.return_value = mock_service
 

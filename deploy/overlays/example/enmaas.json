@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "enmaas/claude-opus-5-5",
+  "small_model": "enmaas/claude-opus-5-5",
+  "enabled_providers": ["enmaas"],
+  "provider": {
+    "enmaas": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "Red Hat EnMaaS",
+      "options": {
+        "baseURL": "https://api.enmaas.devshift.net/v1",
+        "apiKey": "{env:AUTOPOC_ENMAAS_API_KEY}"
+      },
+      "models": {
+        "claude-opus-5-5": {
+          "name": "Claude Opus 5.5",
+          "modalities": {"input": ["text", "image"], "output": ["text"]},
+          "tool_call": true,
+          "limit": {"context": 200000, "output": 16000}
+        }
+      }
+    }
+  }
+}

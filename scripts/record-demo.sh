@@ -26,6 +26,9 @@ set -euo pipefail
 NAMESPACE="autopoc-test"
 IMAGE="quay.io/aicatalyst/autopoc-recorder:latest"
 DRY_RUN=false
+REVIEW_RUN_ID=""
+REPORT_SECRET=""
+WORK_PVC=""
 
 # ── Usage ────────────────────────────────────────────────────────────
 usage() {
@@ -34,7 +37,7 @@ Usage: $(basename "$0") <project-name> [options]
 
 Record a demo video for a completed PoC deployment.
 
-The PoC must have been previously run (poc-state.yaml must exist).
+AutoPoC reviews the recording against the corresponding PoC report.
 The deployment must still be active on the cluster.
 
 Positional arguments:
@@ -43,6 +46,9 @@ Positional arguments:
 Options:
   -n, --namespace NS    Kubernetes namespace (default: autopoc-test)
   -i, --image IMAGE     Container image (default: quay.io/aicatalyst/autopoc-recorder:latest)
+      --run-id ID       Select the run's report from the project artifact branch
+      --report-secret S Mount an existing Secret containing poc-report.md instead
+      --work-pvc PVC    Retain the video and private review files on this existing PVC
       --dry-run         Print the Job manifest without applying
   -h, --help            Show this help message
 EOF
@@ -56,6 +62,9 @@ while [[ $# -gt 0 ]]; do
         -h|--help)        usage ;;
         -n|--namespace)   NAMESPACE="$2"; shift 2 ;;
         -i|--image)       IMAGE="$2"; shift 2 ;;
+        --run-id)         REVIEW_RUN_ID="$2"; shift 2 ;;
+        --report-secret)  REPORT_SECRET="$2"; shift 2 ;;
+        --work-pvc)       WORK_PVC="$2"; shift 2 ;;
         --dry-run)        DRY_RUN=true; shift ;;
         -*)               echo "Unknown option: $1" >&2; echo >&2; usage 1 ;;
         *)                POSITIONAL+=("$1"); shift ;;
@@ -69,6 +78,21 @@ if [[ ${#POSITIONAL[@]} -lt 1 ]]; then
 fi
 
 PROJECT_NAME="${POSITIONAL[0]}"
+
+if [[ -n "$REVIEW_RUN_ID" && -n "$REPORT_SECRET" ]]; then
+    echo "Choose either --run-id or --report-secret." >&2
+    exit 1
+fi
+if [[ -n "$REVIEW_RUN_ID" && ! "$REVIEW_RUN_ID" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$ ]]; then
+    echo "Invalid run ID" >&2
+    exit 1
+fi
+for resource in "$REPORT_SECRET" "$WORK_PVC"; do
+    if [[ -n "$resource" && ! "$resource" =~ ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$ ]]; then
+        echo "Invalid Kubernetes resource name" >&2
+        exit 1
+    fi
+done
 
 # ── Sanity check ─────────────────────────────────────────────────────
 if [[ "$DRY_RUN" == false ]]; then
@@ -100,6 +124,31 @@ JOB_NAME="autopoc-record-${PROJECT_NAME}-${SHORT_ID}"
 # ── Build container args ─────────────────────────────────────────────
 PROMPT="Record demo video for ${PROJECT_NAME}"
 
+WORK_DIR=/workspace
+WORK_VOLUME='          emptyDir: {}'
+if [[ -n "$WORK_PVC" ]]; then
+    WORK_DIR='/workspace/$(AUTOPOC_RECORDING_ID)'
+    WORK_VOLUME="          persistentVolumeClaim:
+            claimName: ${WORK_PVC}"
+fi
+REPORT_ENV=""
+REPORT_MOUNT=""
+REPORT_VOLUME=""
+if [[ -n "$REPORT_SECRET" ]]; then
+    REPORT_ENV='            - name: AUTOPOC_RECORDER_REPORT
+              value: "/etc/autopoc/recording-report/poc-report.md"'
+    REPORT_MOUNT='            - name: recording-report
+              mountPath: /etc/autopoc/recording-report
+              readOnly: true'
+    REPORT_VOLUME="        - name: recording-report
+          secret:
+            secretName: ${REPORT_SECRET}
+            optional: true
+            items:
+              - key: poc-report.md
+                path: poc-report.md"
+fi
+
 # ── Generate manifest ────────────────────────────────────────────────
 MANIFEST=$(cat <<EOF
 apiVersion: batch/v1
@@ -128,6 +177,7 @@ spec:
       containers:
         - name: recorder
           image: ${IMAGE}
+          command: ["/usr/local/bin/record-and-review.sh"]
           args:
             - "run"
             - "--dangerously-skip-permissions"
@@ -136,8 +186,15 @@ spec:
             # --- Project configuration ---
             - name: AUTOPOC_PROJECT_NAME
               value: "${PROJECT_NAME}"
+            - name: AUTOPOC_RECORDING_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
             - name: AUTOPOC_WORK_DIR
-              value: "/workspace"
+              value: "${WORK_DIR}"
+            - name: AUTOPOC_REVIEW_RUN_ID
+              value: "${REVIEW_RUN_ID}"
+${REPORT_ENV}
 
             # --- LLM providers ---
             - name: ANTHROPIC_API_KEY
@@ -166,6 +223,30 @@ spec:
                   optional: true
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: "/etc/autopoc/google-sa/credentials.json"
+            - name: OPENCODE_CONFIG_CONTENT
+              valueFrom:
+                configMapKeyRef:
+                  name: autopoc-enmaas
+                  key: opencode.json
+                  optional: true
+            - name: AUTOPOC_REVIEW_PROVIDER
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_REVIEW_PROVIDER
+                  optional: true
+            - name: AUTOPOC_REVIEW_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_REVIEW_MODEL
+                  optional: true
+            - name: AUTOPOC_ENMAAS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_ENMAAS_API_KEY
+                  optional: true
             - name: LLM_BASE_URL
               valueFrom:
                 secretKeyRef:
@@ -249,6 +330,7 @@ spec:
               cpu: "4"
 
           volumeMounts:
+${REPORT_MOUNT}
             - name: work
               mountPath: /workspace
             - name: google-sa
@@ -259,8 +341,9 @@ spec:
               mountPath: /dev/shm
 
       volumes:
+${REPORT_VOLUME}
         - name: work
-          emptyDir: {}
+${WORK_VOLUME}
         - name: google-sa
           secret:
             secretName: autopoc-google-sa

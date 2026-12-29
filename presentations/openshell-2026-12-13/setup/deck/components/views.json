@@ -1,0 +1,384 @@
+{
+  "images": {
+    "heading": "Build and publish four matching images",
+    "facts": [
+      [
+        "Inputs",
+        "One OpenShell revision and Red Hat UBI base images."
+      ],
+      [
+        "Four build targets",
+        "CLI, gateway, supervisor and sandbox."
+      ],
+      [
+        "Image delivery",
+        "Authenticated registry and digest-pinned images."
+      ]
+    ],
+    "spec": {
+      "title": "Build and publish four matching images",
+      "loop": 9,
+      "nodes": [
+        {
+          "id": "src",
+          "label": "Pinned source",
+          "kind": "external",
+          "pos": [
+            -4,
+            0,
+            0
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "bc",
+          "label": "BuildConfigs",
+          "kind": "control",
+          "pos": [
+            0,
+            1.2,
+            -1
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "reg",
+          "label": "Image registry",
+          "kind": "store",
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "anchor": "down"
+        }
+      ],
+      "edges": [
+        [
+          "src",
+          "bc"
+        ],
+        [
+          "bc",
+          "reg"
+        ]
+      ],
+      "paths": {
+        "0": {
+          "via": [
+            "src",
+            "bc",
+            "reg"
+          ]
+        }
+      },
+      "acts": [
+        {
+          "id": 1,
+          "t0": 0,
+          "t1": 9,
+          "title": "Build and publish four matching images",
+          "path": "0",
+          "tone": "neutral"
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Install the control plane with Helm",
+    "facts": [
+      [
+        "Gateway",
+        "StatefulSet with a bound persistent volume for gateway data."
+      ],
+      [
+        "Supervisor",
+        "Separate Deployment installed by the same Helm release."
+      ],
+      [
+        "Storage",
+        "The persistent claim used IBM Cloud block storage."
+      ]
+    ],
+    "spec": {
+      "title": "Install the control plane with Helm",
+      "loop": 18,
+      "nodes": [
+        {
+          "id": "helm",
+          "label": "Helm release",
+          "kind": "external",
+          "pos": [
+            -4,
+            0,
+            0
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "gw",
+          "label": "Gateway",
+          "kind": "control",
+          "pos": [
+            0,
+            1.35,
+            -1
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "sup",
+          "label": "Supervisor",
+          "kind": "pod",
+          "pos": [
+            0,
+            -1.25,
+            1
+          ],
+          "anchor": "down"
+        },
+        {
+          "id": "pvc",
+          "label": "Data volume",
+          "kind": "store",
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "anchor": "down"
+        }
+      ],
+      "edges": [
+        [
+          "helm",
+          "gw"
+        ],
+        [
+          "gw",
+          "pvc"
+        ],
+        [
+          "helm",
+          "sup"
+        ]
+      ],
+      "paths": {
+        "0": {
+          "via": [
+            "helm",
+            "gw",
+            "pvc"
+          ]
+        },
+        "1": {
+          "via": [
+            "helm",
+            "sup"
+          ]
+        }
+      },
+      "acts": [
+        {
+          "id": 1,
+          "t0": 0,
+          "t1": 9,
+          "title": "Install the control plane with Helm",
+          "path": "0",
+          "tone": "neutral"
+        },
+        {
+          "id": 2,
+          "t0": 9,
+          "t1": 18,
+          "title": "Install the control plane with Helm",
+          "path": "1",
+          "tone": "neutral"
+        }
+      ]
+    }
+  },
+  "identity": {
+    "heading": "Authenticate the client and authorize the gateway",
+    "facts": [
+      [
+        "Client to gateway",
+        "Mutual TLS on the gRPC service, port 8080."
+      ],
+      [
+        "Gateway to API",
+        "Operator-provisioned service account and scoped permissions."
+      ],
+      [
+        "Readiness",
+        "The health listener answered a separate readiness check."
+      ]
+    ],
+    "spec": {
+      "title": "Authenticate the client and authorize the gateway",
+      "loop": 18,
+      "nodes": [
+        {
+          "id": "cli",
+          "label": "OpenShell CLI",
+          "kind": "external",
+          "pos": [
+            -4,
+            0,
+            0
+          ],
+          "anchor": "down"
+        },
+        {
+          "id": "gw",
+          "label": "Gateway",
+          "kind": "control",
+          "pos": [
+            0,
+            1,
+            -1
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "api",
+          "label": "OpenShift API",
+          "kind": "control",
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "anchor": "down"
+        }
+      ],
+      "edges": [
+        [
+          "cli",
+          "gw"
+        ],
+        [
+          "gw",
+          "api"
+        ]
+      ],
+      "paths": {
+        "0": {
+          "via": [
+            "cli",
+            "gw"
+          ]
+        },
+        "1": {
+          "via": [
+            "gw",
+            "api"
+          ]
+        }
+      },
+      "acts": [
+        {
+          "id": 1,
+          "t0": 0,
+          "t1": 9,
+          "title": "Authenticate the client and authorize the gateway",
+          "path": "0",
+          "tone": "neutral"
+        },
+        {
+          "id": 2,
+          "t0": 9,
+          "t1": 18,
+          "title": "Authenticate the client and authorize the gateway",
+          "path": "1",
+          "tone": "neutral"
+        }
+      ]
+    }
+  },
+  "workspace": {
+    "heading": "Place the sandbox on an OpenShift worker",
+    "facts": [
+      [
+        "Placement",
+        "The demo selected a worker node for the sandbox pod."
+      ],
+      [
+        "Admission",
+        "The final test observed the restricted-v2 security context constraint."
+      ],
+      [
+        "Ready for work",
+        "The test waited for pod readiness before invoking the task."
+      ]
+    ],
+    "spec": {
+      "title": "Place the sandbox on an OpenShift worker",
+      "loop": 9,
+      "nodes": [
+        {
+          "id": "gw",
+          "label": "Gateway driver",
+          "kind": "control",
+          "pos": [
+            -4,
+            0,
+            0
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "sb",
+          "label": "Sandbox",
+          "kind": "control",
+          "pos": [
+            0,
+            1,
+            -1
+          ],
+          "anchor": "up"
+        },
+        {
+          "id": "pod",
+          "label": "Backing pod",
+          "kind": "pod",
+          "pos": [
+            3.9,
+            -0.3,
+            1
+          ],
+          "anchor": "down"
+        }
+      ],
+      "edges": [
+        [
+          "gw",
+          "sb"
+        ],
+        [
+          "sb",
+          "pod"
+        ]
+      ],
+      "paths": {
+        "0": {
+          "via": [
+            "gw",
+            "sb",
+            "pod"
+          ]
+        }
+      },
+      "acts": [
+        {
+          "id": 1,
+          "t0": 0,
+          "t1": 9,
+          "title": "Place the sandbox on an OpenShift worker",
+          "path": "0",
+          "tone": "neutral"
+        }
+      ]
+    }
+  }
+}

@@ -72,20 +72,7 @@ script.
    Log which services are healthy. This information feeds into the test
    script generation in Phase 2.
 
-4. **Look for existing PoC artifacts on GitHub** (optional context):
-   If `GITHUB_TOKEN` and `GITHUB_ORG` are available, check for the fork repo's
-   `autopoc-artifacts` branch which may contain the PoC report, test script,
-   and blog post:
-   ```bash
-   # Check if the fork repo and artifacts branch exist
-   gh api repos/<org>/<project-name>/branches/autopoc-artifacts --jq .name 2>/dev/null
-   ```
-   If available, fetch the PoC report and/or test script for narrative context:
-   ```bash
-   curl -sS https://raw.githubusercontent.com/<org>/<project-name>/autopoc-artifacts/poc-report.md
-   curl -sS https://raw.githubusercontent.com/<org>/<project-name>/autopoc-artifacts/poc_test.py
-   ```
-   This is optional — the recording works without it.
+4. Use the current project's deployment, components and observed test scenarios to choose what to demonstrate. The recorder launcher resolves the matching report separately for the independent reviewer.
 
 5. **Verify required environment variables:**
    - `OPENSHIFT_CONSOLE_URL` — console URL (injected by `record-demo.sh`).
@@ -176,9 +163,21 @@ The generated script follows this sequence:
 8. Close both contexts (this finalizes the WebM recordings)
 9. Close the browser
 10. Kill ttyd
-11. Run ffmpeg hstack to composite left.webm + right.webm → demo.webm (1920x1080)
+11. Composite left.webm + right.webm and prepend the voiced Red Hat credit in the same ffmpeg pass → demo.webm (1920x1080)
 12. Output the video path
 ```
+
+### Red Hat opening credit
+
+Start every new demo with the supplied full-screen "Created by AutoPoC"
+credit. Use `/opt/autopoc/src/autopoc/demo-credit.png` in the recorder image
+or the corresponding file under `src/autopoc` when running locally. Use the
+template's FFmpeg filter to prepend it after composing the two panes.
+
+Check the first seconds for one complete Red Hat logo and team credit before
+the live view. Use the matching `demo-credit.opus` alongside the PNG for the Heart
+voice-over. It includes the lead-in. Start the 400 ms wipe at 7.6 seconds.
+Check the audio and preserve the entire voiced credit during review edits.
 
 ### Output
 
@@ -241,6 +240,10 @@ If the recording script fails:
 3. Do NOT retry automatically — the user should review the error and re-run.
 
 ---
+
+## Review and revise the recording
+
+When `AUTOPOC_RECORDER_AUTOREVIEW=1`, the launcher owns refinement and final upload. Finish the recording, report its location, and return. Skip the agent's upload below. For direct skill invocation, run `python -m autopoc.recorder_review` before upload. The independent review gives the generator timestamped edits. Accepted changes replace `demo.webm` before delivery. Read the receipt for the verdict and outstanding capture needs.
 
 ## Phase 4: Upload ✦ NON-BLOCKING
 
@@ -330,12 +333,12 @@ If the side-by-side compositing produces unexpected results (e.g., mismatched
 durations between the two context recordings), fall back to a **sequential**
 recording using a single browser context with `record_video_dir`:
 
-1. Record the OpenShift Console topology view (full viewport, ~15s).
+1. On the fresh recording page, use `page.set_content` with the credit PNG as a base64 data URL in a full-viewport image on white with `object-fit: contain`. Wait for image decode and hold for 7600 ms. Then record the OpenShift Console topology view (full viewport, ~15s).
 2. Navigate the same page to the ttyd terminal.
 3. Run the tests and record until completion.
 
-This produces a single video with a natural page navigation transition. No
-ffmpeg compositing step is needed. Modify the generated script to use a single
+This produces a single video with a natural page navigation transition. Mux the supplied credit audio onto this silent recording with
+`ffmpeg -i raw.webm -i /opt/autopoc/src/autopoc/demo-credit.opus -map 0:v -map 1:a -c:v copy -c:a copy demo.webm`. Modify the generated script to use a single
 browser context instead of two.
 
 The LLM should note this option in the generated script as a commented-out

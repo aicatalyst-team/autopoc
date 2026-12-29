@@ -1,0 +1,92 @@
+[
+  [
+    "title",
+    "Where does an AI agent run its tools?",
+    "NVIDIA OpenShell on OpenShift",
+    "Imagine an AI assistant that needs to run a command and inspect the file it creates. The model can choose the action. Something still has to execute it. This demo looks at that part of the system: the workspace where the task actually runs."
+  ],
+  [
+    "purpose",
+    "One workspace for one task",
+    "OpenShell’s purpose",
+    "NVIDIA OpenShell gives a client a way to request a temporary workspace, run tools inside it, and retire it. For a team building on OpenShift AI, that offers a place to evaluate agent tool execution separately from model serving. Here, a small file-writing task makes the behavior easy to follow."
+  ],
+  [
+    "architecture",
+    "From a request to a running pod",
+    "How this deployment works",
+    "Follow the request from left to right. The client authenticates to the OpenShell gateway using mutual TLS. The gateway uses its Kubernetes driver to request a sandbox. OpenShift schedules the backing pod. That gives the platform team a familiar place to observe when the workspace is ready and when it disappears."
+  ],
+  [
+    "create",
+    "Start a workspace on demand",
+    "Use case 1 of 3",
+    "A developer wants a clean workspace for one job. The first question is whether a client can request it and then tell when it is safe to send work. We will check that from two perspectives: the OpenShell client and the OpenShift platform."
+  ],
+  [
+    "start",
+    null,
+    null,
+    "Watch the create command. It supplies a unique name for this demo and starts a temporary process to keep the workspace available. In this installation the request also specifies a worker node. While the client waits, OpenShift is bringing up the workload behind that name."
+  ],
+  [
+    "ready",
+    null,
+    null,
+    "Now look at the second command. It asks OpenShift to wait for the backing pod to become ready. The words “condition met” are the handoff: the next step can use the workspace. An automation can wait for this signal instead of guessing how long startup will take."
+  ],
+  [
+    "task",
+    "Run a task and verify its result",
+    "Use case 2 of 3",
+    "Suppose an agent needs to leave a result for a later tool call. There are two questions worth asking. Under which user does the command run? And can a second command retrieve the exact value the first one saved? We can answer both inside this workspace."
+  ],
+  [
+    "uid",
+    null,
+    null,
+    "The first command asks the operating system for the numeric user ID of the running process. On Linux, zero means root. The number returned here is nonzero. That is direct evidence that this particular task ran without administrator privileges."
+  ],
+  [
+    "write",
+    null,
+    null,
+    "Next, the client sends a command that writes the text “Draft-ready” into a file inside the sandbox. A successful write can be quiet. At this point, seeing the command finish tells us less than opening the file again."
+  ],
+  [
+    "read",
+    null,
+    null,
+    "This is a separate tool call into the same workspace. It opens the file and prints “Draft-ready.” The value on screen matches what we wrote. For a multi-step agent workflow, that is the useful property: a later step can pick up the earlier step’s work while the workspace is alive."
+  ],
+  [
+    "retire",
+    "Retire the workspace",
+    "Use case 3 of 3",
+    "Once the result has been checked, the team is finished with this workspace. Cleanup has two parts. Ask OpenShell to retire the named sandbox. Then check what OpenShift can still see. The second check matters because accepting a delete request and finishing cleanup can happen at different times."
+  ],
+  [
+    "delete",
+    null,
+    null,
+    "The client deletes the same workspace it created at the start. Keeping that name throughout the recording lets us trace one task from creation to retirement. Here, the client confirms the request for that specific workspace."
+  ],
+  [
+    "gone",
+    null,
+    null,
+    "The final command waits for both the sandbox resource and its backing pod to disappear. When that wait completes, the platform has confirmed removal of both objects. This gives an operator an observable end to the task’s lifecycle."
+  ],
+  [
+    "results",
+    "What the pilot demonstrated",
+    "OpenShift AI relevance",
+    "This run demonstrated a runtime building block for an OpenShift AI pilot. A client created a workspace, executed a non-root task, read its result, and verified cleanup. A useful next experiment would connect a real agent to that lifecycle and measure startup time and behavior when a tool call fails."
+  ],
+  [
+    "qa",
+    "Thank you",
+    "Q & A",
+    "Thank you for watching. Which tool call from your own OpenShift AI workflow would you try in a disposable workspace first? I’d be happy to take your questions."
+  ]
+]

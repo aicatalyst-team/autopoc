@@ -1,0 +1,26 @@
+[
+  [
+    "images",
+    "Build the runtime images",
+    "Source to registry",
+    "Before the first terminal command, the team needed a client and a cluster that spoke the same version of OpenShell. We started from one pinned source revision. Four OpenShift binary builds produced Red Hat Universal Base Image containers for the client, gateway, supervisor, and sandbox. The builds pushed to the run’s authenticated registry. The deployment referenced image digests so the cluster could pull the exact builds that the team tested."
+  ],
+  [
+    "install",
+    "Install the gateway and supervisor",
+    "Helm release",
+    "Next came the OpenShell Helm release. In the project namespace, it installed the gateway as a StatefulSet and the supervisor as a Deployment. The gateway had its own persistent volume claim, bound to IBM Cloud block storage. That volume held gateway data. Later, when we write a file inside a temporary sandbox, that file belongs to the task workspace. The distinction matters when we retire the workspace at the end of the demo."
+  ],
+  [
+    "identity",
+    "Connect an authenticated client",
+    "Access and permissions",
+    "There are two access checks to keep separate. First, the client connected to the gateway service using mutual TLS. The client and the gateway used certificates to authenticate each other. Second, when the gateway called the Kubernetes API, it used a service account with permissions the operator had provisioned. The run also used a namespaced role for validation. A separate health listener let the team check readiness before sending a workspace request."
+  ],
+  [
+    "workspace",
+    "Turn a request into a ready pod",
+    "Task placement",
+    "With the gateway ready, its Kubernetes driver could request a sandbox. OpenShift scheduled the backing pod on the designated worker. The final test observed the restricted version two security context constraint on that pod. The client then waited for pod readiness before running a task. For an OpenShift AI team, that is the integration point to watch: a tool request becomes an observable cluster workload. Let’s follow one through creation, execution, and cleanup."
+  ]
+]

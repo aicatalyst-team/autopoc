@@ -3,7 +3,7 @@
 Loads settings from environment variables or a .env file using pydantic-settings.
 """
 
-from pydantic import Field, computed_field, model_validator
+from pydantic import Field, SecretStr, computed_field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +18,9 @@ class AutoPoCConfig(BaseSettings):
 
     # LLM
     anthropic_api_key: str | None = Field(default=None, description="Anthropic API key for Claude")
+    enmaas_api_key: SecretStr | None = Field(
+        default=None, validation_alias="AUTOPOC_ENMAAS_API_KEY", exclude=True, repr=False
+    )
     vertex_project: str | None = Field(
         default=None, description="Google Cloud project ID for Vertex AI"
     )
@@ -235,10 +238,10 @@ class AutoPoCConfig(BaseSettings):
         When both a cloud provider and LLM_BASE_URL are set, the cloud provider
         is primary and LLM_BASE_URL becomes the fallback on retryable errors.
         """
-        if not self.anthropic_api_key and not self.vertex_project and not self.llm_base_url:
+        if not self.has_cloud_provider and not self.llm_base_url:
             raise ValueError(
                 "At least one LLM provider must be configured: "
-                "ANTHROPIC_API_KEY, VERTEX_PROJECT, or LLM_BASE_URL."
+                "ANTHROPIC_API_KEY, AUTOPOC_ENMAAS_API_KEY, VERTEX_PROJECT, or LLM_BASE_URL."
             )
         if self.vertex_project and not self.vertex_location:
             # Default to us-east5 (where Claude is supported) if project is provided but location is not
@@ -252,8 +255,8 @@ class AutoPoCConfig(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def has_cloud_provider(self) -> bool:
-        """Whether a cloud LLM provider (Anthropic/Vertex) is configured."""
-        return bool(self.anthropic_api_key or self.vertex_project)
+        """Whether a cloud LLM provider is configured."""
+        return bool(self.anthropic_api_key or self.enmaas_api_key or self.vertex_project)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

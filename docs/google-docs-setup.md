@@ -45,6 +45,25 @@ Add to your `.env` file (the service account credentials are already configured 
 GOOGLE_DOCS_FOLDER_ID=1ABC-DEF-GHI-FOLDER-ID-HERE  # optional
 ```
 
+## Personal Google account
+
+Service accounts own no Drive storage, so they cannot upload into a personal
+My Drive. With a personal account, use your own sign-in token instead:
+
+1. In a Google Cloud project you own, enable the Google Docs API and the
+   Google Drive API.
+2. Under Google Auth Platform, configure an External app in Testing mode and
+   add your own address as a test user.
+3. Create an OAuth client of type Desktop app and download its JSON.
+4. Run `uv run scripts/google-user-token.py client_secret.json token.json`
+   and sign in. The script writes the token with mode 600, creates an
+   `AutoPoC` folder in your Drive and prints its `GOOGLE_DOCS_FOLDER_ID`.
+5. Point `AUTOPOC_SHEET_CREDENTIALS` at `token.json`, or store it as
+   `credentials.json` in the cluster Secret.
+
+The token can only reach Docs and the files AutoPoC creates. In Testing mode
+Google expires it after seven days; run the script again for a new one.
+
 ## Usage
 
 When properly configured, the blog-create skill will automatically:

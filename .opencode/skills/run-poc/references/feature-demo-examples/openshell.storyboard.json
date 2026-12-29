@@ -1,0 +1,28 @@
+{
+  "problem": "AI agents need to run code, but running it on shared systems is risky",
+  "pitch": "OpenShell gives each agent task its own disposable, locked-down sandbox on OpenShift",
+  "takeaway": "OpenShift can host AI agents that act on real systems while every task stays contained",
+  "chapters": [
+    {
+      "id": "sandbox",
+      "title": "Start an isolated sandbox on demand",
+      "capability": "agent-runtime",
+      "criterion": "platform_leverage",
+      "value": "Each task runs as its own OpenShift pod, created and removed in seconds"
+    },
+    {
+      "id": "non-root",
+      "title": "Run agent commands without admin rights",
+      "capability": "guardrails",
+      "criterion": "strategic_alignment",
+      "value": "A mistake or bad instruction cannot take over the cluster"
+    },
+    {
+      "id": "workspace",
+      "title": "Keep task results inside the sandbox",
+      "capability": "developer-experience",
+      "criterion": "audience_value",
+      "value": "Teams get a simple, contained workspace for every agent task"
+    }
+  ]
+}

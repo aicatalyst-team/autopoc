@@ -121,6 +121,36 @@ spec:
             - name: AUTOPOC_WORK_DIR
               value: "/workspace"
 
+            - name: AUTOPOC_EXECUTIVE_IMAGE
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_EXECUTIVE_IMAGE
+                  optional: true
+            - name: AUTOPOC_EXECUTIVE_NARRATION
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_EXECUTIVE_NARRATION
+                  optional: true
+            - name: AUTOPOC_EXECUTIVE_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: AUTOPOC_EXECUTIVE_FOLDER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_EXECUTIVE_FOLDER_ID
+                  optional: true
+
+            - name: GOOGLE_DOCS_FOLDER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: GOOGLE_DOCS_FOLDER_ID
+                  optional: true
+
             # --- Google Sheet (for run-sheet, optional) ---
             - name: AUTOPOC_SHEET_ID
               valueFrom:
@@ -160,6 +190,30 @@ spec:
             # Path to the mounted SA credentials file
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: "/etc/autopoc/google-sa/credentials.json"
+            - name: OPENCODE_CONFIG_CONTENT
+              valueFrom:
+                configMapKeyRef:
+                  name: autopoc-enmaas
+                  key: opencode.json
+                  optional: true
+            - name: AUTOPOC_REVIEW_PROVIDER
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_REVIEW_PROVIDER
+                  optional: true
+            - name: AUTOPOC_REVIEW_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_REVIEW_MODEL
+                  optional: true
+            - name: AUTOPOC_ENMAAS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: autopoc-credentials
+                  key: AUTOPOC_ENMAAS_API_KEY
+                  optional: true
             - name: LLM_BASE_URL
               valueFrom:
                 secretKeyRef:
