@@ -1169,6 +1169,7 @@ tracking update on the same branch. No merge or production activation.
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
 | Fix PR #70 renderer audit and review regressions | ✅ Patched speech dependencies, restored the default provider, withheld misleading cuts and updated FFmpeg sampling |
+| Roll out PR #70 and verify collector publication after worker exit | ✅ Verified in autopoc-test using isolated Git and file-backed storage |
 | Address the three remaining PR #70 findings | ✅ Independent late-render reconciliation, retry-safe report updates and required suitability conclusions |
 | Open the video feature PR for RHAISTRAT-3800 against upstream master | ✅ [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) open for review |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |

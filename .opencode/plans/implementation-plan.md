@@ -2133,6 +2133,7 @@ merge, Drive publication or shared production activation is authorized here.
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
 | Fix PR #70 renderer audit and review regressions | ✅ Patched speech dependencies, restored the default provider, withheld misleading cuts and updated FFmpeg sampling |
+| Roll out PR #70 and verify collector publication after worker exit | ✅ Verified in autopoc-test using isolated Git and file-backed storage |
 | Address the three remaining PR #70 findings | ✅ Independent late-render reconciliation, retry-safe report updates and required suitability conclusions |
 | Open the video feature PR for RHAISTRAT-3800 against upstream master | ✅ [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) open for review |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
@@ -2140,6 +2141,18 @@ merge, Drive publication or shared production activation is authorized here.
 ### ✅ Repair the PR #70 renderer audit and review regressions
 
 Regenerated the renderer lock and added a regression test for repeated publication of a misleading cut. The development vLLM configuration is available in the example overlay.
+
+### ✅ Verify late-render report reconciliation on OpenShift
+
+Rolled out images built from `4d616b9` and applied collector RBAC in
+`autopoc-test`. The test worker exited at 07:49:23 UTC on December 29.
+The renderer finished at 07:52:41 and the independent collector at 07:52:58.
+The latest report gained six verified output links and retained the original
+demo link exactly once. The validation used a private Git repository and a
+file-backed Drive adapter on a temporary PVC. Google OAuth returned
+`invalid_grant` and the cluster GitHub tokens returned HTTP 401.
+The operator received local copies of the original and updated report,
+18-second MP4, six-page PDF, and verification receipt.
 
 ### ✅ Address the remaining PR #70 review findings
 
