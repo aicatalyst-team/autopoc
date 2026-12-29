@@ -305,7 +305,9 @@ def link_report(path: Path, state: dict) -> None:
         and DRIVE_URL.fullmatch(narrated)
     ):
         shown += f"\n\n[{NARRATED}]({narrated})"
-    if status == "published" and DRIVE_URL.fullmatch(url):
+    if (demo.get("final_cut") or {}).get("status") == "withheld":
+        block = "## Live use-case recording\n\nVideo withheld because the review found it misleading."
+    elif status == "published" and DRIVE_URL.fullmatch(url):
         title = re.sub(r"[\[\]\\\r\n]", " ", sanitize_text(demo["title"]))
         block = f"## Live use-case recording\n\n[{title}]({url}){shown}"
     elif status == "captured":
@@ -698,6 +700,10 @@ def finalize_demo(state_path: Path, state: dict, report: Path, *, upload=True) -
         _write(state_path, state)
     if _sha(Path(final["path"])) != final["sha256"]:
         raise ValueError("Final file differs from the approved delivery")
+    if final["review"].get("verdict") == "misleading":
+        final["status"] = "withheld"
+        _write(state_path, state)
+        return final
     if not upload:
         return final
     if final["status"] != "published":

@@ -158,7 +158,7 @@ def sample_times(video, duration, chapters):
             "-an",
             "-vf",
             r"scale=320:-2,select=gt(scene\,0.22),showinfo",
-            "-vsync",
+            "-fps_mode",
             "vfr",
             "-f",
             "null",

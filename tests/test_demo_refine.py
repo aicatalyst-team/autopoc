@@ -414,3 +414,34 @@ def test_foreign_report_cannot_drive_edits(tmp_path):
     with pytest.raises(ValueError, match="different run"):
         feature_demo.publish(tmp_path / "state.json", state, sha(clip))
     assert "final_cut" not in state["feature_demo"]
+
+
+def test_misleading_final_cut_stays_private(tmp_path, monkeypatch):
+    state = passing_state()
+    clip = tmp_path / "clip.webm"
+    clip.write_bytes(b"captured")
+    report = tmp_path / "report.md"
+    report.write_text("Gateway readiness")
+    state["feature_demo"] = {
+        "status": "captured",
+        "execution_id": "exec-1",
+        "run_id": "run-1",
+        "path": str(clip),
+        "sha256": sha(clip),
+        "reviewed_sha256": sha(clip),
+    }
+    monkeypatch.setattr(
+        demo_refine,
+        "select_cut",
+        lambda *args: ({"status": "complete", "verdict": "misleading"}, sha(clip)),
+    )
+    monkeypatch.setattr(
+        feature_demo, "_upload", lambda *args: pytest.fail("uploaded misleading video")
+    )
+    for _ in range(2):
+        assert (
+            feature_demo.finalize_demo(tmp_path / "state.yaml", state, report)["status"]
+            == "withheld"
+        )
+        feature_demo.link_report(report, state)
+    assert report.read_text().count("Video withheld") == 1
