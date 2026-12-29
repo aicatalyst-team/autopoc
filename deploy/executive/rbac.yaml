@@ -28,3 +28,29 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: autopoc-executive-launcher
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: autopoc-executive-collector
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: autopoc-executive-observer
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: autopoc-executive-observer
+subjects:
+  - kind: ServiceAccount
+    name: autopoc-executive-collector
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: autopoc-executive-observer

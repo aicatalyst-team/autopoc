@@ -212,6 +212,34 @@ def validate_story(narrative: dict, evidence_index: dict, members: dict[str, byt
     )
 
 
+def require_suitability(narrative: dict) -> None:
+    """New seals must show and speak the same reviewed report-backed conclusion."""
+
+    def is_conclusion(claim: dict) -> bool:
+        return bool(
+            re.fullmatch(
+                r"OpenShift AI suitability: (?:suitable|conditionally suitable|unsuitable|insufficient evidence)"
+                r"[.] \S.+",
+                claim["text"],
+                re.IGNORECASE,
+            )
+        ) and any(s.split("#", 1)[0] == "report.md" for s in claim["sources"])
+
+    if narrative["schema_version"] == 1:
+        valid = any(is_conclusion(c) for c in narrative["platform_suitability"])
+    else:
+        conclusions = {c["id"]: c["text"] for c in narrative["claims"] if is_conclusion(c)}
+        valid = any(
+            sentence["text"] == conclusions.get(ref)
+            for slide in narrative["slides"]
+            if slide["section"] == "recommendation"
+            for ref in slide["bullet_claim_ids"]
+            for sentence in slide["narration"]
+            if ref in sentence["claim_ids"]
+        )
+    _need(valid, "A report-backed OpenShift AI suitability verdict and rationale are required")
+
+
 def derive_checks(evidence_index: dict) -> dict:
     """Copy original verified scenario identities and outcomes for offline display."""
     return {

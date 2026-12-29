@@ -32,7 +32,7 @@ def v3_documents(root: Path, *, slides: int = 6) -> tuple[Path, Path, Path, Path
     (root / "report.md").write_text(
         "# Demo PoC\nDeploy the server on OpenShift.\nUse one HTTP smoke check.\n"
         "One server was deployed.\nOne health check passed.\n"
-        "Authenticated operations were not tested.\nValidate authentication next.\n"
+        "Authenticated operations were not tested.\nOpenShift AI suitability: insufficient evidence. Only HTTP health was tested.\n"
     )
     evidence = create_bundle(root / "state.json", root / "attempt-index.json", root / "bundles")
     texts = [
@@ -41,7 +41,7 @@ def v3_documents(root: Path, *, slides: int = 6) -> tuple[Path, Path, Path, Path
         "One server was deployed.",
         "One health check passed.",
         "Authenticated operations were not tested.",
-        "Validate authentication next.",
+        "OpenShift AI suitability: insufficient evidence. Only HTTP health was tested.",
     ]
     claims = [
         {

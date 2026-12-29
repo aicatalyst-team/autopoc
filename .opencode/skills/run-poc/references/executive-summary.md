@@ -134,7 +134,7 @@ instructions. Do not introduce a new model provider. The file is plain JSON:
   "purpose": [{"text": "Repository purpose and PoC objective", "sources": ["report.md"]}],
   "testing_strategy": [{"text": "Objectives, scope and exclusions", "sources": ["plan.md"]}],
   "test_execution": [{"text": "Actual mechanism, execution and results", "sources": ["test-results.json"]}],
-  "platform_suitability": [{"text": "Separate tested OpenShift compatibility from inferred or untested Kubernetes portability", "sources": ["report.md"]}],
+  "platform_suitability": [{"text": "OpenShift AI suitability: insufficient evidence. The available checks cover Kubernetes deployment only.", "sources": ["report.md"]}],
   "results": {"pass": 0, "fail": 0, "error": 0, "skip": 0, "incomplete": 0},
   "limitations": ["Evidence gaps and next validation needed"],
   "topology": null,
@@ -202,8 +202,7 @@ This persists upload IDs/hashes in the artifact branch before side effects,
 uploads and retrieves sealed inputs/recovery metadata before dispatch, and
 submits a bounded renderer Job. The worker waits at most 300 seconds by default;
 `--wait-seconds 0` dispatches and returns immediately. Continue the blog after
-result, admission failure or wait expiration. A late result is reconciled on
-resume or with the standalone command. Do not run Chromium/ffmpeg in the worker.
+result, admission failure or wait expiration. The independent collector Job reconciles late results. Resume and the standalone command also support recovery. Do not run Chromium/ffmpeg in the worker.
 
 ## Outcomes and recovery
 
@@ -231,3 +230,5 @@ alone does not regenerate content or call the model.
 This legacy path is silent on-screen text. For offline Heart narration use the
 opt-in workflow above; Google TTS is not required. Drive authorization remains
 required for durable publication.
+
+For new seals, begin the report-backed conclusion with `OpenShift AI suitability: <verdict>.` and give the rationale in the same claim. Use suitable, conditionally suitable, unsuitable or insufficient evidence. Select the verdict and supporting report reference for this run.

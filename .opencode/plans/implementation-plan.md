@@ -2133,12 +2133,17 @@ merge, Drive publication or shared production activation is authorized here.
 | Rerun EnMaaS review on the saved OpenShell MP4 | ✅ Complete with edits advised |
 | Edit the saved OpenShell recording and rerun EnMaaS review | ✅ Delivered with edits advised |
 | Fix PR #70 renderer audit and review regressions | ✅ Patched speech dependencies, restored the default provider, withheld misleading cuts and updated FFmpeg sampling |
+| Address the three remaining PR #70 findings | ✅ Independent late-render reconciliation, retry-safe report updates and required suitability conclusions |
 | Open the video feature PR for RHAISTRAT-3800 against upstream master | ✅ [PR #70](https://github.com/aicatalyst-team/autopoc/pull/70) open for review |
 | Verify automated review and Drive and GitHub publication from OpenShift | Blocked by credentials |
 
 ### ✅ Repair the PR #70 renderer audit and review regressions
 
 Regenerated the renderer lock and added a regression test for repeated publication of a misleading cut. The development vLLM configuration is available in the example overlay.
+
+### ✅ Address the remaining PR #70 review findings
+
+Dispatch schedules a separate worker-image Job to publish late renderer outputs. Executive links are applied to the latest report revision on each Git push attempt. New seals require a report-backed suitability verdict and rationale, including the spoken recommendation for narrated videos. Earlier sealed packages can still be recovered.
 
 ### ✅ Open the video feature pull request
 

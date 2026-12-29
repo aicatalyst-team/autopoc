@@ -31,6 +31,8 @@ Report: archived report.md in render-inputs.zip → evidence.zip.
 
 ## OpenShift and Kubernetes suitability
 
+OpenShift AI suitability: insufficient evidence. The single-replica functional checks support further evaluation. The report recommends a managed gateway, approved ingress and platform policy and audit monitoring before integration. [PoC report](../poc-report.md)
+
 
 - Gateway and sandbox workloads ran on the eu-gb-2 worker with 10Gi IBM block claims; restricted-v2 needed no privileged SCC. (Evidence: report.md, state.json)
 

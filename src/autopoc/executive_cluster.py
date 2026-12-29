@@ -683,7 +683,9 @@ def _linked_report(canonical: str, artifacts: dict, status: str, *, narrated: bo
     return canonical + "\n\n" + block + "\n"
 
 
-def reconcile_outputs(repo: Path, run_id: str, state_path: Path | None, drive) -> dict:
+def reconcile_outputs(
+    repo: Path, run_id: str, state_path: Path | None, drive, *, resume_renderer: bool = True
+) -> dict:
     """Discover renderer receipts even after blog completion or worker deletion."""
     import zipfile
 
@@ -733,7 +735,11 @@ def reconcile_outputs(repo: Path, run_id: str, state_path: Path | None, drive) -
             receipt = _receipt(checkpoint, kind, value)
             _download_output(drive, checkpoint, kind, receipt, temporary / filename)
             artifacts[kind] = receipt
-        if checkpoint.get("launch") and len(artifacts) != len(checkpoint["slots"]):
+        if (
+            resume_renderer
+            and checkpoint.get("launch")
+            and len(artifacts) != len(checkpoint["slots"])
+        ):
             checkpoint["artifacts"] = artifacts
             _persist(repo, checkpoint)
             launch = checkpoint["launch"]
@@ -791,20 +797,23 @@ def reconcile_outputs(repo: Path, run_id: str, state_path: Path | None, drive) -
             with zipfile.ZipFile(evidence) as archive:
                 canonical = archive.read("report.md").decode()
             report = temporary / "poc-report.md"
-            report.write_text(
-                _linked_report(
-                    canonical,
+
+            def add_links(current: str) -> str:
+                return _linked_report(
+                    current,
                     artifacts,
                     final_status,
                     narrated=bool(checkpoint.get("render_policy", {}).get("narration") == "kokoro"),
                 )
-            )
+
+            report.write_text(add_links(canonical))
             publication = publish_artifacts(
                 repo,
                 run_id,
                 "report",
                 {"poc-report.md": report},
                 head_names=["report", "executive"],
+                update_report=add_links,
             )
             checkpoint.update(
                 {
@@ -872,6 +881,10 @@ def register_cluster_commands(subparsers) -> None:
         elif args.command == "executive-recover":
             path = recover_inputs(args.repo, args.run_id, args.output_dir, _drive())
             result = {"inputs_path": str(path), "input_sha256": _sha(path.read_bytes())}
+        elif args.command == "executive-collect":
+            from autopoc.executive_collector import run_collector
+
+            result = run_collector(args)
         elif args.command == "executive-reconcile":
             result = reconcile_outputs(args.repo, args.run_id, args.state, _drive())
         else:
@@ -895,6 +908,20 @@ def register_cluster_commands(subparsers) -> None:
                 launch_namespace=args.namespace,
                 credentials_secret=args.credentials_secret,
             )
+            if checkpoint.get("status") != "complete":
+                from autopoc.executive_collector import schedule
+
+                try:
+                    schedule(
+                        args.repo,
+                        checkpoint,
+                        args.namespace,
+                        args.credentials_secret,
+                        args.collector_image,
+                    )
+                except (RuntimeError, ValueError) as error:
+                    logging.error("Cannot schedule report reconciliation: %s", error)
+                    raise SystemExit(1) from error
             prior = reconcile_outputs(args.repo, checkpoint["run_id"], args.state, drive)
             if prior.get("status") == "complete":
                 result = prior
@@ -947,6 +974,13 @@ def register_cluster_commands(subparsers) -> None:
         "executive-dispatch", help="Publish inputs and reconcile an isolated renderer Job"
     )
     dispatch.add_argument("--repo", type=Path, required=True)
+    collector = subparsers.add_parser("executive-collect")
+    for field in ("repository", "run-id", "revision"):
+        collector.add_argument("--" + field, required=True)
+    collector.set_defaults(func=command)
+    dispatch.add_argument(
+        "--collector-image", help="Worker image when dispatching outside a worker pod"
+    )
     dispatch.add_argument("--inputs", type=Path, required=True)
     dispatch.add_argument("--namespace", required=True)
     dispatch.add_argument("--folder-id")

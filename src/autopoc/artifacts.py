@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -68,6 +68,7 @@ def publish_artifacts(
     remote: str = "origin",
     max_attempts: int = 3,
     head_names: Sequence[str] | None = None,
+    update_report: Callable[[str], str] | None = None,
 ) -> dict[str, Any]:
     """Persist immutable payloads and per-kind heads with bounded push retries.
 
@@ -102,16 +103,6 @@ def publish_artifacts(
             payloads[name] = source.read_bytes()
     except OSError:
         raise ArtifactError("Cannot read artifact source") from None
-    manifest = {
-        name: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-        for name, data in sorted(payloads.items())
-    }
-    revision = hashlib.sha256(
-        json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-    relative = f"runs/{run_id}/{kind}/{revision}"
-    pointer = {"run_id": run_id, "kind": kind, "revision": revision, "path": relative}
-    pointer_bytes = (json.dumps(pointer, sort_keys=True) + "\n").encode()
     url = _git(repo_path, "remote", "get-url", remote).stdout.strip()
     if not url or url.startswith("-"):
         raise ArtifactError("Invalid artifact remote")
@@ -135,6 +126,29 @@ def publish_artifacts(
                     _git(checkout, "checkout", "--quiet", "-b", BRANCH, "FETCH_HEAD")
                 else:
                     _git(checkout, "checkout", "--quiet", "--orphan", BRANCH)
+                if update_report is not None:
+                    if kind != "report" or set(files) != {"poc-report.md"}:
+                        raise ArtifactError("Report update requires a single report")
+                    current = files["poc-report.md"].read_text()
+                    pointer_path = _safe_target(checkout, f"runs/{run_id}/heads/report.json")
+                    if pointer_path.exists():
+                        revision = json.loads(pointer_path.read_text())["revision"]
+                        if not re.fullmatch("[0-9a-f]{64}", revision):
+                            raise ArtifactError("Invalid report revision")
+                        current = _safe_target(
+                            checkout, f"runs/{run_id}/report/{revision}/poc-report.md"
+                        ).read_text()
+                    payloads["poc-report.md"] = update_report(current).encode()
+                manifest = {
+                    name: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                    for name, data in sorted(payloads.items())
+                }
+                revision = hashlib.sha256(
+                    json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+                ).hexdigest()
+                relative = f"runs/{run_id}/{kind}/{revision}"
+                pointer = {"run_id": run_id, "kind": kind, "revision": revision, "path": relative}
+                pointer_bytes = (json.dumps(pointer, sort_keys=True) + "\n").encode()
                 destination = _safe_target(checkout, relative)
                 if destination.exists():
                     actual = {}

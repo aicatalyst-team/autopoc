@@ -544,3 +544,25 @@ def test_schema3_rejects_percent_decoded_forbidden_domain_characters(escape):
     case["narrative"]["project_context"]["repository_url"] = f"https://exa%{escape}mple.org/repo"
     with pytest.raises(ValueError):
         validate_generic(case)
+
+
+@pytest.mark.parametrize("change", ["missing", "unspoken", "invisible", "unsupported", "no_reason"])
+def test_new_narrated_seal_requires_report_backed_suitability(tmp_path, change):
+    docs = v3_documents(tmp_path)
+    doc = json.loads(docs[1].read_text())
+    slide, claim = doc["slides"][-1], doc["claims"][-1]
+    if change == "missing":
+        claim["text"] = "Further testing is recommended."
+    elif change == "unspoken":
+        slide["narration"][0]["text"] = "Consider another pilot."
+    elif change == "invisible":
+        slide["bullet_claim_ids"] = ["claim-1"]
+    elif change == "unsupported":
+        claim["sources"] = ["state.json#/project/run_id"]
+    else:
+        claim["text"] = "OpenShift AI suitability: suitable."
+        slide["narration"][0]["text"] = claim["text"]
+    docs[1].write_text(json.dumps(doc))
+    refresh_review(*docs)
+    with pytest.raises(ValueError, match="suitability"):
+        seal(docs, tmp_path)

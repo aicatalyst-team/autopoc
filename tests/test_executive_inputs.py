@@ -21,7 +21,12 @@ def inputs(root):
         "purpose": [claim],
         "testing_strategy": [claim],
         "test_execution": [claim],
-        "platform_suitability": [claim],
+        "platform_suitability": [
+            {
+                "text": "OpenShift AI suitability: insufficient evidence. Only HTTP health was tested.",
+                "sources": ["report.md"],
+            }
+        ],
         "limitations": ["Smoke checks only"],
         "results": {"pass": 1, "fail": 0, "error": 0, "skip": 0, "incomplete": 0},
         "topology": None,

@@ -158,10 +158,13 @@ Legacy Jobs retain their 600s default and 1800s deadline ceiling. Resource
 bounds are provisional until measured on the target cluster. `--wait-seconds`
 remains 300 by default, accepting 0–600. Measured narrated renders took 352s on
 OpenShift and 853s under the long stress case, so exceeding the worker wait is
-the normal narrated flow, not an exception: late Jobs finish through
-`executive-reconcile`, which needs a dispatch, a startup/resume or an explicit
-command. There is no always-running collector, so report links are not updated
-automatically; schedule the trigger before relying on unattended narration.
+the normal narrated flow, not an exception: dispatch creates an independent reconciliation Job before the renderer starts.
+Apply `deploy/executive/rbac.yaml` in the renderer namespace. The collector uses
+the worker image, a service account with read access to Jobs, the same Drive
+Secret and the Git provider token from `autopoc-credentials`. It reads the run
+checkpoint and updates the published report after the renderer finishes.
+For dispatch outside the worker pod, supply `--collector-image` with the worker
+image used for this release.
 Resumes use saved image/mode/policy/launch configuration, ignoring later mode
 and image environment changes and rejecting conflicting explicit launch values.
 Legacy descriptors without a policy retain their original serialized identity.

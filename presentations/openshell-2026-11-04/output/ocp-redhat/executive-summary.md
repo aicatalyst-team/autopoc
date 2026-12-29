@@ -31,6 +31,8 @@ Report: archived report.md in render-inputs.zip → evidence.zip.
 
 ## OpenShift and Kubernetes suitability
 
+OpenShift AI suitability: insufficient evidence. The report proposes sandboxed agent workloads, supervisor-mediated egress and gateway metrics in Open Data Hub. The PoC evaluated OpenShift deployment and left OpenShift AI integration untested. [PoC report](../poc-report.md)
+
 
 - Gateway and supervisor ran on OpenShift 4.21.8 under restricted-v2. All three images were source-built with documented patches. (Evidence: report.md)
 

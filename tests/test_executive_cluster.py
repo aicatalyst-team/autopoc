@@ -321,6 +321,7 @@ def test_dispatch_exits_nonzero_when_renderer_admission_fails(repository, tmp_pa
     def kubectl(arguments, payload=None):
         raise RuntimeError("admission webhook denied the request")
 
+    monkeypatch.setattr("autopoc.executive_collector.schedule", lambda *args: None)
     monkeypatch.setattr(executive_cluster, "_kubectl", kubectl)
     monkeypatch.setattr(executive_cluster, "_drive", lambda: drive)
     parser = argparse.ArgumentParser()
@@ -481,7 +482,20 @@ def test_narrated_policy_is_durable_before_upload_and_survives_late_completion(
         for receipt in receipts.values():
             assert hashlib.sha256(drive.files[receipt["file_id"]]).hexdigest() == receipt["sha256"]
         before_reconcile = dict(drive.files)
-        reconciled = cluster.reconcile_outputs(source, "run-1", None, drive)
+        from autopoc import executive_collector
+        from tests.test_artifacts import git
+        from autopoc.feature_demo import START, END
+
+        # A report retry publishes its live link after the input ZIP was sealed.
+        retry_report = tmp_path / "retry-report.md"
+        url = "https://drive.google.com/file/d/recovered/view"
+        retry_report.write_text(f"# Report\n{START}\n[Live recording]({url})\n{END}\n")
+        cluster.publish_artifacts(source, "run-1", "report", {"poc-report.md": retry_report})
+        monkeypatch.setattr(executive_collector, "_kubectl", kubectl)
+        reconciled = executive_collector.collect(source, "run-1", cp["revision"], drive)
+        head = reconciled["report_artifact"]["path"]
+        published_report = git(repository[1], "show", f"autopoc-artifacts:{head}/poc-report.md")
+        assert url in published_report and "Executive presentation and video" in published_report
         assert reconciled["status"] == "complete"
         assert (
             cluster.reconcile_outputs(source, "run-1", None, drive)["artifacts"]
@@ -942,3 +956,41 @@ def test_linked_report_adds_narrated_cut_to_live_recording_section():
     assert block.rstrip().endswith(f"[Watch the narrated version]({link})")
     assert "with captions" not in block
     assert "file/d/raw/view" in block
+
+
+def test_collector_admitted_once_without_worker_ownership_or_embedded_git_credentials(
+    repository, monkeypatch
+):
+    from autopoc import executive_collector as collector
+    from tests.test_artifacts import git
+
+    repo, _ = repository
+    git(repo, "remote", "set-url", "origin", "https://example-token@github.com/org/project.git")
+    jobs = {}
+
+    def kubectl(args, payload=None):
+        if args[0] == "create":
+            assert "example-token" not in payload
+            manifest = json.loads(payload)
+            assert manifest["metadata"]["name"] not in jobs
+            jobs[manifest["metadata"]["name"]] = manifest
+            return manifest
+        return jobs.get(args[2], {})
+
+    monkeypatch.setattr(collector, "_kubectl", kubectl)
+    cp = {"run_id": "run-1", "revision": "b" * 64}
+    for _ in range(2):
+        collector.schedule(repo, cp, "test", "drive", "worker:digest")
+    (job,) = jobs.values()
+    assert "ownerReferences" not in job["metadata"]
+    spec = job["spec"]["template"]["spec"]
+    assert spec["serviceAccountName"] == "autopoc-executive-collector"
+    assert spec["containers"][0]["args"] == [
+        "executive-collect",
+        "--repository",
+        "https://github.com/org/project.git",
+        "--run-id",
+        "run-1",
+        "--revision",
+        cp["revision"],
+    ]

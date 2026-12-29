@@ -270,6 +270,9 @@ def seal_inputs(
         }
     )
     validated = _validate(data)
+    from autopoc.executive_story import require_suitability
+
+    require_suitability(validated["narrative"])
     index = {
         "schema_version": validated["versions"]["schema"],
         "run_id": validated["run_id"],
